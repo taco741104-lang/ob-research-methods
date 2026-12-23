@@ -668,5 +668,223 @@ mc_res &lt;- mccimm_modsem(est, a1 = "a1", a2 = "a2", z1 = "z1", Z = "Autonomy")
   </ul>
 </div>
 `
+  },
+  {
+    id: "c10b",
+    num: "10B",
+    level: "l2",
+    levelLabel: "中階實戰",
+    group: "中階 · SEM 核心與中介調節",
+    title: "統計作圖實戰：二向／三向調節圖、Johnson-Neyman 圖與條件間接效果圖",
+    en: "Publication-Grade Visualization: 2-Way / 3-Way Moderation Plots, Johnson-Neyman Plots & Conditional Indirect Effect Plots",
+    source: "依據：熊欣華《作業一 交互作用圖表_注意事項》、《Simple Slope Figure EXCEL檔中的公式輸入》、《調節式中介效果_推導公式》；Carden et al. (2017) CAHOST；Dawson (2014)；Gordon D2 下午（modsem & mccimm ggplot2 繪圖）",
+    papers: ["dawson2014", "carden2017", "aiken1991", "gardner2017", "slupphaug2024"],
+    body: `
+<div class="key-box">
+  <h4>本章要能說明與做到的事</h4>
+  <ul>
+    <li>掌握<strong>調節交互作用圖（Moderation / Simple Slope Plot）</strong>背後的代數重組公式與「<strong>四個畫圖點（±1 SD）</strong>」精確計算法：<strong>X 與 Mo 必須中心化，但依變數 Y 不需要中心化</strong>（熊老師作業一鐵則）。</li>
+    <li>能以 <strong>Excel（Jeremy Dawson / 手動公式）</strong>、<strong>R <code>interactions</code> + <code>ggplot2</code></strong>（觀察變數）與 <strong>R <code>modsem</code> / <code>mccimm</code></strong>（潛在變數 LMS/QML 與三向交互）繪製符合 <em>JAP / AMJ / JOB</em> 出版標準的黑白印刷安全圖表。</li>
+    <li>精通 <strong>Johnson-Neyman（JN）圖</strong> 的作法（CAHOST Excel、<code>interactions::johnson_neyman()</code>、<code>modsem::plot_jn()</code>）與四大判讀要素，克服只挑 ±1 SD（pick-a-point）的主觀侷限。</li>
+    <li>熟記頂尖期刊審稿人檢查圖表的五大美學與誠實原則（線型區分、線上標註 <code>b, SE, p</code>、Y 軸合理尺度、圖例與註腳規範）。</li>
+  </ul>
+</div>
+
+<h3>一、二向調節交互作用圖：代數重組與「四個畫圖點」完整公式<span class="en">Algebraic Setup &amp; Four Plotting Points</span></h3>
+<p>繪製傳統二向調節圖的核心，是把中心化後的迴歸式依 X 重新整理成「<strong>新截距＋新斜率 × X</strong>」（對應熊欣華老師《Simple Slope Figure EXCEL 檔中的公式輸入》講義）：</p>
+<div class="formula">
+原始迴歸（X 與 Mo 已中心化；Y 不中心化）：Y = β₀ + β₁·X + β₂·Mo + β₃·(X·Mo)<br>
+重組為 X 的直線方程式：Y = <strong>(β₀ + β₂·Mo)</strong><sub>新截距</sub> ＋ <strong>(β₁ + β₃·Mo)</strong><sub>新斜率（Simple Slope）</sub> · X
+</div>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>畫圖點（以 X 與 Mo 之 ±1 SD 代入）</th><th>數學計算公式</th><th>熊老師 Excel 講義對應格位</th></tr></thead>
+  <tbody>
+    <tr><td><strong>高 Mo（+1 SD）之簡單斜率</strong></td><td><code>Slope_High = β₁ + β₃ · (+1·SD_Mo)</code></td><td><code>= B4 + B6*1*B10</code>（E3 格）</td></tr>
+    <tr><td><strong>低 Mo（−1 SD）之簡單斜率</strong></td><td><code>Slope_Low  = β₁ + β₃ · (−1·SD_Mo)</code></td><td><code>= B4 + B6*(-1)*B10</code>（E4 格）</td></tr>
+    <tr><td><strong>點 1：高 X (+1 SD)、高 Mo (+1 SD)</strong></td><td><code>(β₀ + β₂·SD_Mo) + Slope_High · (+SD_X)</code></td><td><code>= (B3 + B5*1*B10) + E3*B9</code>（J3 格）</td></tr>
+    <tr><td><strong>點 2：高 X (+1 SD)、低 Mo (−1 SD)</strong></td><td><code>(β₀ − β₂·SD_Mo) + Slope_Low  · (+SD_X)</code></td><td><code>= (B3 + B5*(-1)*B10) + E4*B9</code>（J4 格）</td></tr>
+    <tr><td><strong>點 3：低 X (−1 SD)、高 Mo (+1 SD)</strong></td><td><code>(β₀ + β₂·SD_Mo) + Slope_High · (−SD_X)</code></td><td><code>= (B3 + B5*1*B10) + E3*(-1)*B9</code>（I3 格）</td></tr>
+    <tr><td><strong>點 4：低 X (−1 SD)、低 Mo (−1 SD)</strong></td><td><code>(β₀ − β₂·SD_Mo) + Slope_Low  · (−SD_X)</code></td><td><code>= (B3 + B5*(-1)*B10) + E4*(-1)*B9</code>（I4 格）</td></tr>
+  </tbody>
+</table></div>
+
+<div class="trap-box">
+  <h4>熊老師作業一實作四個關鍵提醒</h4>
+  <ul>
+    <li><strong>X 與 Mo 要中心化，但 Y 不需要中心化</strong>（保留 Y 在原本 1–5 或 1–7 分量表上的實質高低位置）。</li>
+    <li><strong>盡量使用 Likert 量表的「題目平均分數」而非加總分數</strong>，Y 軸刻度才直覺易讀（例如 1 到 5 分）。</li>
+    <li><strong>控制變數的處理會影響 Y 軸截距高低位置：</strong>若控制變數未中心化，截距 β₀ 是控制變數全為 0 時的預期值，可能讓整組線條飄離量表合理區間（建議連續型控制變數亦一併總平均中心化，或使用 PROCESS 自動以控制變數平均數帶入的四個畫圖點）。</li>
+    <li><strong>傳統階層迴歸 vs. PROCESS 差異：</strong>用 SPSS 傳統階層迴歸時，必須額外勾選輸出「<strong>迴歸係數共變數矩陣（Coefficient Covariance Matrix）</strong>」填入 Excel 才能算 Simple Slope 的 SE 與 t 值；使用 PROCESS 則會直接印出條件斜率、SE、p 與四個畫圖點。</li>
+  </ul>
+</div>
+
+<h3>二、Johnson-Neyman（JN）圖：為什麼比 ±1 SD 更專業？怎麼看？<span class="en">Johnson-Neyman Technique &amp; Interpretation</span></h3>
+<p>傳統「挑點法（Pick-a-point, ±1 SD）」的盲點在於：±1 SD 只是人為選取的兩個點，可能剛好錯過顯著轉折點，或該數值已超出真實樣本範圍。<button class="cite-link" data-paper="carden2017">Carden et al. (2017)</button> 推廣的 <strong>Johnson-Neyman（JN）技術</strong>直接解出簡單斜率 95% 信賴區間剛好碰到 0 的精確臨界值（regions of significance）：</p>
+<ul>
+  <li><strong>① 橫軸（X-axis）：</strong>整個調節變數 W 的連續數值範圍——<strong>務必標出實際樣本的觀察範圍（Observed Range, Min–Max）</strong>，避免對樣本外的極端外插值過度詮釋。</li>
+  <li><strong>② 縱軸（Y-axis）：</strong>自變數 X 對依變數 Y 的<strong>簡單斜率（Conditional Effect / Simple Slope）</strong>（注意：JN 圖的縱軸是「斜率」，不是 Y 的預測值！）。</li>
+  <li><strong>③ 95% 信賴帶形狀：</strong>呈現沙漏／喇叭狀——<strong>在 W 平均數（0）處最窄、往兩端越寬</strong>（因為離平均數越遠，抽樣不確定性越大）。</li>
+  <li><strong>④ 顯著區域判讀：</strong>找出上下信賴帶<strong>完全不跨過水平虛線 <code>y = 0</code></strong> 的 W 區間，並在論文文字中明確報告「當 W ≥ 某臨界值時（佔樣本 XX%），X 對 Y 具顯著正向效果」。</li>
+</ul>
+
+<div data-lab="lab-mod"></div>
+
+<h3>三、頂尖期刊級作圖程式碼全集（R <code>ggplot2</code> / <code>interactions</code> / <code>modsem</code> / <code>mccimm</code>）<span class="en">Publication-Ready R Plotting Scripts</span></h3>
+<div class="impl-box">
+  <div class="impl-head">
+    <b>直接複製套用：四種論文最常用圖表完整 R 語法</b>
+    <div class="seg">
+      <button type="button" class="on" data-tab="p2way">1. JAP 規格二向調節圖</button>
+      <button type="button" data-tab="jn">2. Johnson-Neyman 圖</button>
+      <button type="button" data-tab="p3way">3. 三向交互 / 調節中介圖</button>
+      <button type="button" data-tab="plms">4. 潛在變數 modsem 作圖</button>
+    </div>
+  </div>
+  <div class="impl-body">
+    <div data-pane="p2way">
+      <p>完全復刻 <em>JAP / AMJ</em> 經典黑白雙線風格（實線＝高調節、虛線＝低調節、線上直接標註 <code>b, SE, p</code>、無多餘網格線、300 dpi 高解析匯出）：</p>
+      <div class="code-head"><span>R · interactions + ggplot2（二向調節圖，300 dpi 期刊規格）</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>library(interactions); library(ggplot2)
+
+# 1. 先跑中心化調節迴歸（X 與 Mo 中心化，Y 維持原始量表平均分）
+d$Xc  &lt;- d$X - mean(d$X, na.rm = TRUE)
+d$Moc &lt;- d$Mo - mean(d$Mo, na.rm = TRUE)
+fit   &lt;- lm(Y ~ Xc * Moc, data = d)
+
+# 2. 取得 ±1 SD 簡單斜率數值（寫進圖表標註用）
+ss &lt;- sim_slopes(fit, pred = Xc, modx = Moc, digits = 2)
+print(ss)
+
+# 3. 繪製 APA 7th / JAP 黑白實虛線交互作用圖
+p_2way &lt;- interact_plot(
+  fit, pred = Xc, modx = Moc,
+  modx.values = "plus-minus",                    # 取 -1 SD 與 +1 SD
+  modx.labels = c("Lower Moderator (-1 SD)", "Higher Moderator (+1 SD)"),
+  pred.labels = c("Lower X (-1 SD)", "Higher X (+1 SD)"),
+  line.thickness = 1.1,
+  colors = c("#111111", "#111111"),              # 黑白印刷安全：雙黑線靠實/虛線區分
+  lty = c("dashed", "solid")
+) +
+  labs(
+    title = NULL,                                # APA 圖標題寫在 Word 圖說，不壓在圖內
+    x = "Independent Variable X",
+    y = "Dependent Variable Y",
+    linetype = "Moderator (Mo)", color = "Moderator (Mo)"
+  ) +
+  coord_cartesian(ylim = c(2.5, 5.0)) +          # 依量表實際合理區間設定 Y 軸
+  # 直接在兩條線旁標註簡單斜率統計量（依實際座標微調 x, y）
+  annotate("text", x = 0.6, y = 4.35, label = "b = 0.60, SE = 0.09, p &lt; .001", size = 3.8, fontface = "italic") +
+  annotate("text", x = 0.6, y = 3.20, label = "b = 0.21, SE = 0.10, p = .04",  size = 3.8, fontface = "italic") +
+  theme_classic(base_size = 12, base_family = "serif") +
+  theme(legend.position = "top", legend.title = element_blank())
+
+print(p_2way)
+ggsave("Figure1_Moderation_2Way.png", p_2way, width = 16, height = 11, units = "cm", dpi = 300)</code></pre>
+    </div>
+    <div data-pane="jn" hidden>
+      <p>兩種作法：觀察變數用 <code>interactions::johnson_neyman()</code>（幾秒出圖且自動印出臨界值與樣本百分比）；Excel 使用者可用 <button class="cite-link" data-paper="carden2017">Carden et al. (2017)</button> 之 <strong>CAHOST</strong> 活頁簿貼入資料直接產圖。</p>
+      <div class="code-head"><span>R · interactions 繪製期刊級 Johnson-Neyman 圖</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>library(interactions); library(ggplot2)
+
+jn_out &lt;- johnson_neyman(
+  model = fit,
+  pred = Xc,
+  modx = Moc,
+  alpha = 0.05,
+  control.fdr = FALSE,      # 若需保守多重檢定校正可設 TRUE (Esarey &amp; Sumner, 2018)
+  plot = TRUE,
+  sig.color = "#1b4d89",    # 顯著區色
+  insig.color = "#b42318"   # 不顯著區色
+)
+
+# 客製化標題與軸標籤（避免預設變數代號直接進論文！）
+p_jn &lt;- jn_out$plot +
+  labs(
+    title = NULL,
+    x = "Moderator (Centered W)",
+    y = "Conditional Slope of X on Y"
+  ) +
+  theme_classic(base_size = 12) +
+  theme(legend.position = "bottom")
+
+print(p_jn)
+ggsave("Figure2_Johnson_Neyman.png", p_jn, width = 17, height = 11, units = "cm", dpi = 300)</code></pre>
+    </div>
+    <div data-pane="p3way" hidden>
+      <p>三向交互作用圖必須清楚呈現 <strong>4 條線（(1) Hi-Z/Hi-W、(2) Hi-Z/Lo-W、(3) Lo-Z/Hi-W、(4) Lo-Z/Lo-W）</strong>，並以不同線型＋符號（<code>◇ ◆ □ ■</code>）確保黑白列印依然清晰。以下為 Gordon 教授 2026 D2 下午實作之 <code>mccimm</code> 三向調節中介客製化繪圖完整語法：</p>
+      <div class="code-head"><span>R · mccimm + ggplot2 客製化三向交互 / 條件間接效果圖（Gordon D2 原版範本）</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>library(modsem); library(mccimm); library(ggplot2)
+
+# 先由 mccimm_modsem 產出預設圖形物件 p_int
+mc_obj &lt;- mccimm_modsem(est_3way, a1 = "a1", a2 = "a2a",
+                        w1 = "w1", z1 = "z1", zw1 = "zw",
+                        Z = "Lpvtsgm", W = "Lstab_s")
+
+# 務必改寫圖例、線型、顏色與軸標籤（絕不可用預設代號投稿！）
+p_3way_pub &lt;- p_int +
+  scale_linetype_manual(
+    name = "Moderator Levels\n(Hi = +1 SD, Lo = -1 SD)",
+    values = c("line1" = "solid", "line2" = "twodash", "line3" = "solid", "line4" = "twodash"),
+    labels = c("(1) High Z, High W", "(2) High Z, Low W", "(3) Low Z, High W", "(4) Low Z, Low W")
+  ) +
+  scale_color_manual(
+    name = "Moderator Levels\n(Hi = +1 SD, Lo = -1 SD)",
+    values = c("line1" = "black", "line2" = "black", "line3" = "grey50", "line4" = "grey50"),
+    labels = c("(1) High Z, High W", "(2) High Z, Low W", "(3) Low Z, High W", "(4) Low Z, Low W")
+  ) +
+  labs(
+    title = NULL,
+    x = "Financial Insecurity (X)",
+    y = "Indirect Effect on Mental Health via Perceived Control"
+  ) +
+  theme_classic(base_size = 12) +
+  theme(legend.position = "right")
+
+ggsave("Figure3_ThreeWay_ModMed.png", p_3way_pub, width = 22.86, height = 16.51, units = "cm", dpi = 300)</code></pre>
+    </div>
+    <div data-pane="plms" hidden>
+      <p>使用 <code>modsem</code>（LMS / QML / SAM）估計潛在交互作用後，可直接呼叫內建繪圖函式產出潛在調節圖與潛在 JN 圖：</p>
+      <div class="code-head"><span>R · modsem 潛在交互作用圖與潛在 Johnson-Neyman 圖</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>library(modsem); library(ggplot2)
+
+est &lt;- modsem(model_lms, data = oneInt, method = "qml")   # 或 "lms" / "sam"
+
+# 1. 潛在調節交互作用圖（回傳 ggplot 物件，可直接接 + theme_classic()）
+p_lat_mod &lt;- plot_interaction(x = "X", z = "Z", y = "Y", model = est,
+                              vals_z = c(-1, 1), rescale = FALSE) +
+  labs(x = "Latent Predictor (X)", y = "Latent Outcome (Y)") +
+  theme_classic(base_size = 12)
+
+# 2. 潛在 Johnson-Neyman 圖（掃描 Z 在 -3 SD 到 +3 SD 之顯著區間）
+p_lat_jn &lt;- plot_jn(x = "X", z = "Z", y = "Y", model = est, min_z = -3, max_z = 3) +
+  labs(x = "Latent Moderator (Z)", y = "Simple Slope of X on Y") +
+  theme_classic(base_size = 12)
+
+ggsave("Figure_Latent_Mod.png", p_lat_mod, width = 16, height = 11, units = "cm", dpi = 300)
+ggsave("Figure_Latent_JN.png",  p_lat_jn,  width = 16, height = 11, units = "cm", dpi = 300)</code></pre>
+    </div>
+  </div>
+</div>
+
+<h3>四、頂尖期刊作圖自檢清單（APA 7th × 熊老師作業一標準）<span class="en">Publication-Grade Figure Checklist</span></h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>檢查項目</th><th>頂尖期刊標準做法</th><th>常見扣分地雷</th></tr></thead>
+  <tbody>
+    <tr><td><strong>圖表編號與標題</strong></td><td>APA 7th 規定「<strong>Figure 1</strong>（粗體）」置於圖上方，下一行斜體寫完整標題；圖內不重複放標題。</td><td>把 Excel 預設標題「圖表標題」或變數代號（<code>Xc_Moc</code>）留在圖上。</td></tr>
+    <tr><td><strong>黑白印刷友善</strong></td><td>線條以<strong>實線 vs. 虛線</strong>區分；三向圖搭配 <code>◇ ◆ □ ■</code> 標記；印成黑白影印依然一目了然。</td><td>只用亮紅配亮綠，黑白列印變兩條一樣的灰線。</td></tr>
+    <tr><td><strong>線上斜率標註</strong></td><td>直接在每條線旁標出 <code>Simple slope = .13, p &lt; .001</code> 或 <code>b = .02, SE = .01, p &lt; .01</code>。</td><td>只有兩條線卻沒交代哪條線顯著、哪條線不顯著。</td></tr>
+    <tr><td><strong>Y 軸尺度誠實性</strong></td><td>設定在有意義的量表區間（例如 5 點量表取 2.5–5.0 或 1–5），避免過度放大微小差距。</td><td>把 3.41–3.49 放大佔滿整張圖，誤導讀者以為差異巨大。</td></tr>
+    <tr><td><strong>三向圖 Z/W 對調</strong></td><td>若原本畫法故事不好講，嘗試將 Z 與 W 對調重畫，選擇最貼近理論假設的呈現視角（Gordon D2）。</td><td>硬把四條交叉成一團的線直接放進論文。</td></tr>
+  </tbody>
+</table></div>
+
+<div class="instructor-box">
+  <h4>🎓 授課備課提示：如何教學生 10 分鐘畫出期刊級調節圖？</h4>
+  <ul>
+    <li>帶學生先在黑板上把 <code>Y = β₀ + β₁X + β₂Mo + β₃X·Mo</code> 拆括號重組為 <code>(β₀ + β₂Mo) + (β₁ + β₃Mo)X</code>，讓他們親手代一次 +1 SD 與 −1 SD 算出四個點，再用 R <code>interact_plot()</code> 與 <code>johnson_neyman()</code> 對照，既懂原理又具即戰力！</li>
+  </ul>
+</div>
+`
   }
 ];

@@ -433,24 +433,225 @@ OUTPUT:   SAMPSTAT TECH3;       ! TECH3 輸出參數共變矩陣供 Monte Carlo 
     level: "l3",
     levelLabel: "進階",
     group: "進階 · 跨組・跨時・跨層與報告",
-    title: "研究報告撰寫：APA 7th Results 模板與 AMJ Research Canvas",
-    en: "Writing Empirical Reports: APA 7th Results Templates & The AMJ Management Research Canvas",
-    source: "依據：熊欣華 單元 12 研究報告撰寫；Dorobantu, Gruber, Ravasi & Wellman (2024, AMJ)；Gordon 2025/2026 Results 寫作規範",
+    title: "研究報告撰寫：相關係數表、CFA 呈現、研究架構公式與 APA 7th 模板",
+    en: "Writing Empirical Results: APA 7th Correlation & CFA Tables, Research Model Equations & AMJ Research Canvas",
+    source: "依據：熊欣華 單元 12、《作業一 交互作用圖表_注意事項》、《調節式中介效果_推導公式》；Dorobantu, Gruber, Ravasi & Wellman (2024, AMJ)；Cheung et al. (2024)；Gordon 2025/2026 Results 寫作規範",
     papers: ["dorobantu2024", "cheung2024", "cheung2021", "becker2016"],
     body: `
 <div class="key-box">
   <h4>本章要能說明與做到的事</h4>
   <ul>
-    <li>運用 <strong>AMJ Management Research Canvas</strong>（<button class="cite-link" data-paper="dorobantu2024">Dorobantu et al., 2024, AMJ</button>）在動筆前即檢驗「研究問題—理論—方法—發現—貢獻」五塊拼圖是否高度對齊（alignment）。</li>
-    <li>掌握頂尖 OB 期刊 <strong>Results 章節的五段黃金骨架</strong>：① 敘述統計與相關表 → ② 測量模型（CFA 四步驟 + 替代模型比較）→ ③ 結構模型適配 → ④ 假設檢定（未標準化係數、SE、95% CI、ΔR²）→ ⑤ 補充與穩健性分析（有無控制變數對照、共同方法變異診斷）。</li>
-    <li>善用下方「選方法小幫手」與可直接修改套用的 APA 7th 中英寫作模板。</li>
+    <li>掌握頂尖 OB 期刊 <strong>Results 章節的五段黃金骨架</strong>：① <strong>Table 1 敘述統計、信度與相關係數表</strong> → ② <strong>Table 2 CFA 替代模型比較表（四步驟信效度）</strong> → ③ 結構模型適配 → ④ <strong>Table 3 假設檢定路徑／迴歸表＋交互作用／JN 圖</strong> → ⑤ 穩健性分析（有無控制變數對照）。</li>
+    <li>精準撰寫各類<strong>研究架構數學公式（Research Model Equations）</strong>（中介、二向調節、Model 7/14/58 調節式中介完整推導、三向交互、SEM 矩陣式與多層次 Level-1/Level-2 階層式），清楚標示於 Method 或 Results。</li>
+    <li>嚴格遵守 <strong>APA 7th 表格與符號規範</strong>（三線無直線、對角線括號信度、小數點兩位無前導零、註腳寫明 N 與類別編碼、<code>= &lt; &gt;</code> 前後空格），並用 <strong>AMJ Management Research Canvas</strong> 檢核全篇對齊度。</li>
   </ul>
 </div>
 
 <h3>一、選方法小幫手（研究設計與分析決策器）<span class="en">Interactive Method Selector</span></h3>
 <div data-lab="lab-pick"></div>
 
-<h3>二、<button class="cite-link" data-paper="dorobantu2024">Dorobantu et al. (2024)</button> AMJ Management Research Canvas<span class="en">Research Alignment Blueprint</span></h3>
+<h3>二、論文必備 Table 1：如何呈現「敘述統計與相關係數表」<span class="en">APA 7th Descriptive Statistics &amp; Correlations Table</span></h3>
+<p>每一篇量化 OB 論文的 Results 第一張表幾乎都是相關係數表（對應熊老師《作業一 注意事項》與 <em>JAP / JOB</em> 範例）。以下是可直接套用的標準 APA 7th 三線表格式與核心規則：</p>
+
+<div class="table-wrap"><table>
+  <caption style="caption-side:top;text-align:left;padding:.55rem .75rem;font-size:.88rem"><strong>Table 1</strong><br><em>Means, Standard Deviations, Reliabilities, and Correlations Among Study Variables</em></caption>
+  <thead>
+    <tr><th>Variable</th><th class="num"><em>M</em></th><th class="num"><em>SD</em></th><th class="num">1</th><th class="num">2</th><th class="num">3</th><th class="num">4</th><th class="num">5</th><th class="num">6</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1. Gender<sup>a</sup></td><td class="num">0.48</td><td class="num">0.50</td><td class="num">—</td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+    <tr><td>2. Org. tenure (years)</td><td class="num">5.62</td><td class="num">4.18</td><td class="num">.06</td><td class="num">—</td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+    <tr><td>3. Servant leadership (T1)</td><td class="num">3.84</td><td class="num">0.72</td><td class="num">−.04</td><td class="num">.11</td><td class="num">(.91)</td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+    <tr><td>4. Job autonomy (T1)</td><td class="num">3.65</td><td class="num">0.81</td><td class="num">.08</td><td class="num">.15<sup>*</sup></td><td class="num">.34<sup>**</sup></td><td class="num">(.86)</td><td class="num"></td><td class="num"></td></tr>
+    <tr><td>5. Psychological need satisfaction (T2)</td><td class="num">3.91</td><td class="num">0.68</td><td class="num">.02</td><td class="num">.09</td><td class="num">.48<sup>**</sup></td><td class="num">.42<sup>**</sup></td><td class="num">(.89)</td><td class="num"></td></tr>
+    <tr><td>6. Task performance (T3, supervisor-rated)</td><td class="num">4.12</td><td class="num">0.64</td><td class="num">−.03</td><td class="num">.14<sup>*</sup></td><td class="num">.31<sup>**</sup></td><td class="num">.29<sup>**</sup></td><td class="num">.46<sup>**</sup></td><td class="num">(.93)</td></tr>
+  </tbody>
+</table></div>
+<p style="font-size:.83rem;color:var(--muted);margin:-.4rem 0 1rem"><em>Note.</em> <em>N</em> = 286. Values in parentheses along the diagonal are Cronbach's α (or construct reliability CR in SEM papers). T1 = Time 1; T2 = Time 2; T3 = Time 3. <sup>a</sup> 0 = female, 1 = male. <sup>*</sup> <em>p</em> &lt; .05. <sup>**</sup> <em>p</em> &lt; .01 (two-tailed).</p>
+
+<ul>
+  <li><strong>APA 三線表鐵則（熊老師作業一要求）：</strong>① 表格<strong>只有橫線、絕不畫直線</strong>；② 除 <em>p</em> 值可報到小數點後三位外，<strong>M、SD、r、信度一律報到小數點後兩位</strong>；③ 介於 −1 與 +1 之間的數值（r、α、CR、AVE、CFI、RMSEA、SRMR、p）<strong>不寫前導零</strong>（寫 <code>.48</code>、<code>−.04</code>，不寫 <code>0.48</code>）；④ 顯著星號 <code>*</code>、<code>**</code> 用<strong>上標</strong>，<code>= &lt; &gt;</code> 前後皆留半形空格；⑤ 單題客觀變數或虛擬變數（如性別、年資）在對角線放破折號 <code>—</code>，並在註腳明確交代 <code>0 = ... , 1 = ...</code>。</li>
+  <li><strong>SEM 論文 vs. 迴歸/PROCESS 論文的關鍵差別（<button class="cite-link" data-paper="cheung2024">Cheung et al., 2024</button>）：</strong>
+    <ul>
+      <li><strong>SEM 論文：</strong>直接採用 <code>measureQ</code> 產出的 <strong>Table 2</strong>——呈現「<strong>潛在變數相關（latent correlations）</strong>、對角線放 <strong>CR（或二階 ω<sub>H</sub>）</strong>、另附一欄 <strong>AVE</strong>」，且依 Cheung et al. 建議可標記顯著疑慮下標。</li>
+      <li><strong>迴歸 / PROCESS 論文：</strong>採用 <code>measureQ</code> 的 <strong>Table 3</strong>（觀察平均分數相關、對角線放 Cronbach's α、加顯著星號）。</li>
+      <li><strong>多層次論文：</strong>若同時有個人層與團隊層變數，可在表格<strong>下三角放 Level-1 相關（<em>N</em> = 420），上三角放 Level-2 相關（<em>N</em> = 76 teams）</strong>，並在註腳清楚標示！</li>
+    </ul>
+  </li>
+</ul>
+
+<div class="code-head"><span>R · 一鍵產生 APA 相關係數表（measureQ 與 apaTables 兩種做法）</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code># 做法 1（SEM 推薦）：measureQ 自動輸出 Table 2（潛在相關/AVE/CR）與 Table 3（觀察相關/α）至 Excel
+library(measureQ); measureQ(model_cfa, Data, b.no = 2000)
+
+# 做法 2（迴歸/觀察變數快速轉 Word）：
+# install.packages("apaTables")
+library(apaTables)
+apa.cor.table(Data[, c("gender", "tenure", "SL", "JA", "NSA", "JP")],
+              filename = "Table1_Correlations.doc", show.conf.interval = FALSE)</code></pre>
+
+<h3>三、論文必備 Table 2：如何呈現「CFA 測量模型與替代模型比較表」<span class="en">Presenting CFA &amp; Nested Model Comparisons</span></h3>
+<p>頂尖期刊審查 CFA 時，光報告「假設模型 CFI = .96」是不夠的，必須透過<strong>巢狀替代模型比較表（CFA Model Comparison Table）</strong>證明各構念具備良好的<strong>區辨效度（discriminant validity）</strong>。合併替代模型的專業策略如下：</p>
+<ol class="steps-list">
+  <li><div><strong>基準（最上方）：假設完整多因子模型</strong>（例如四因子模型：X, W, M, Y）。</div></li>
+  <li><div><strong>第一組替代（減 1 因子）：合併「潛在相關最高」的兩個構念</strong>（最嚴格的區辨考驗！例如把相關最高 .48 的 SL 與 NSA 合併）。</div></li>
+  <li><div><strong>第二組替代（依來源或時點合併）：</strong>把<strong>同一填答者或同一時間點（T1）測量</strong>的所有構念合併，用以回應共同方法變異（CMV）疑慮。</div></li>
+  <li><div><strong>最底層替代：單因子模型（One-Factor Model）</strong>——將全部題項壓成單一潛在構念，顯示其適配極差且 Δχ² 顯著惡化。</div></li>
+</ol>
+
+<div class="table-wrap"><table>
+  <caption style="caption-side:top;text-align:left;padding:.55rem .75rem;font-size:.88rem"><strong>Table 2</strong><br><em>Confirmatory Factor Analysis (CFA) Results and Alternative Model Comparisons</em></caption>
+  <thead>
+    <tr><th>Measurement Model</th><th class="num">χ²</th><th class="num"><em>df</em></th><th class="num">Δχ² (Δ<em>df</em>)</th><th class="num">CFI</th><th class="num">TLI</th><th class="num">RMSEA [90% CI]</th><th class="num">SRMR</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>1. Hypothesized four-factor model (SL, JA, NSA, JP)</strong></td><td class="num"><strong>184.62</strong></td><td class="num"><strong>129</strong></td><td class="num">—</td><td class="num"><strong>.97</strong></td><td class="num"><strong>.96</strong></td><td class="num"><strong>.04 [.03, .05]</strong></td><td class="num"><strong>.04</strong></td></tr>
+    <tr><td>2. Three-factor model (SL + NSA combined)<sup>a</sup></td><td class="num">412.85</td><td class="num">132</td><td class="num">228.23<sup>***</sup> (3)</td><td class="num">.85</td><td class="num">.83</td><td class="num">.09 [.08, .10]</td><td class="num">.09</td></tr>
+    <tr><td>3. Three-factor model (T1 variables SL + JA combined)</td><td class="num">498.10</td><td class="num">132</td><td class="num">313.48<sup>***</sup> (3)</td><td class="num">.81</td><td class="num">.78</td><td class="num">.10 [.09, .11]</td><td class="num">.10</td></tr>
+    <tr><td>4. Two-factor model (All self-rated combined vs. supervisor-rated)</td><td class="num">762.40</td><td class="num">134</td><td class="num">577.78<sup>***</sup> (5)</td><td class="num">.67</td><td class="num">.63</td><td class="num">.13 [.12, .14]</td><td class="num">.12</td></tr>
+    <tr><td>5. One-factor model (All items loaded on one factor)</td><td class="num">1,245.18</td><td class="num">135</td><td class="num">1,060.56<sup>***</sup> (6)</td><td class="num">.42</td><td class="num">.34</td><td class="num">.17 [.16, .18]</td><td class="num">.16</td></tr>
+  </tbody>
+</table></div>
+<p style="font-size:.83rem;color:var(--muted);margin:-.4rem 0 1rem"><em>Note.</em> <em>N</em> = 286. Estimator = MLR (Satorra–Bentler scaled Δχ² reported). <sup>a</sup> Combined the two constructs with the highest latent correlation (<em>r</em> = .48). <sup>***</sup> <em>p</em> &lt; .001.</p>
+
+<div class="code-head"><span>R · lavaan 一鍵跑四個替代模型並自動算 Satorra-Bentler Δχ²（MLR 適用）</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>library(lavaan)
+m4 &lt;- 'SL =~ sl1+sl2+sl3+sl4; JA =~ ja1+ja2+ja3; NSA =~ n1+n2+n3+n4; JP =~ j1+j2+j3+j4'
+m3 &lt;- 'SL_NSA =~ sl1+sl2+sl3+sl4+n1+n2+n3+n4; JA =~ ja1+ja2+ja3; JP =~ j1+j2+j3+j4'
+m1 &lt;- 'ALL =~ sl1+sl2+sl3+sl4+ja1+ja2+ja3+n1+n2+n3+n4+j1+j2+j3+j4'
+
+f4 &lt;- cfa(m4, data = d, estimator = "MLR")
+f3 &lt;- cfa(m3, data = d, estimator = "MLR")
+f1 &lt;- cfa(m1, data = d, estimator = "MLR")
+
+# 彙整所有適配指標
+idx &lt;- c("chisq.scaled", "df.scaled", "cfi.scaled", "tli.scaled",
+         "rmsea.scaled", "rmsea.ci.lower.scaled", "rmsea.ci.upper.scaled", "srmr")
+round(rbind(M4 = fitMeasures(f4, idx), M3 = fitMeasures(f3, idx), M1 = fitMeasures(f1, idx)), 3)
+
+# 自動計算 Satorra-Bentler 校正卡方差異檢定（MLR 不可直接把兩個卡方相減！）
+lavTestLRT(f4, f3); lavTestLRT(f4, f1)</code></pre>
+
+<h3>四、研究架構數學公式大全（寫在 Method / Results 的標準方程式與推導）<span class="en">Publication-Ready Mathematical Equations for OB Models</span></h3>
+<p>在博士論文、方法學章節或投稿 <em>ORM / JAP / AMJ</em> 時，清楚寫出研究架構對應的數學方程式能大幅展現方法論功力。以下完整彙整六大主流架構（包含熊老師《調節式中介效果推導公式》講義中所有模型之完整展開）：</p>
+
+<div class="impl-box">
+  <div class="impl-head">
+    <b>切換模型架構，檢視完整方程式與推導步驟</b>
+    <div class="seg">
+      <button type="button" class="on" data-tab="eq-med">1. 中介與二向調節</button>
+      <button type="button" data-tab="eq-mm">2. 調節式中介（Model 7/14/58）</button>
+      <button type="button" data-tab="eq-3way">3. 三向交互與 SEM 矩陣</button>
+      <button type="button" data-tab="eq-mlm">4. 多層次與 MSEM 方程式</button>
+    </div>
+  </div>
+  <div class="impl-body">
+    <div data-pane="eq-med">
+      <h4>(A) 簡單中介模型（Simple Mediation, PROCESS Model 4）</h4>
+      <div class="formula">
+        M = α₀ + a·X + e<sub>M</sub><br>
+        Y = β₀ + b·M + c′·X + e<sub>Y</sub><br>
+        間接效果（Indirect Effect）= a · b　｜　總效果（Total Effect）c = c′ + a · b
+      </div>
+      <h4>(B) 二向調節模型（Two-Way Moderation, PROCESS Model 1）與 Simple Slope 標準誤</h4>
+      <div class="formula">
+        Y = β₀ + β₁·X + β₂·W + β₃·(X·W) + e　　（X、W 已平均數中心化）<br>
+        重組直線式：Y = (β₀ + β₂·W) + (β₁ + β₃·W)·X<br>
+        簡單斜率（Simple Slope）：ω(W) = β₁ + β₃·W<br>
+        簡單斜率標準誤：SE[ω(W)] = √[ Var(b₁) + 2·W·Cov(b₁, b₃) + W²·Var(b₃) ]　⇒　t = ω(W) / SE[ω(W)]
+      </div>
+      <p class="fb">※ 解出 Johnson-Neyman 臨界值的方法：令 <code>|ω(W) / SE[ω(W)]| = t_crit</code>（雙尾 α=.05 約 1.96），平方後即為關於 W 的一元二次方程式，解出兩根即為顯著區間轉折點！</p>
+    </div>
+
+    <div data-pane="eq-mm" hidden>
+      <p>完整還原並補齊熊欣華教授《調節式中介效果_推導公式 (20260402)》全部三種型態（含空白練習頁之完整推導答案！）：</p>
+      <h4>(1) 第一階段調節式中介（First-Stage Moderated Mediation, PROCESS Model 7）</h4>
+      <div class="formula">
+        基本式：Me = α₀ + α₁·X + α₂·Mo + α₃·(X·Mo) + e<sub>Me</sub>　；　Y = β₀ + β₁·Me + c′·X + e<sub>Y</sub><br>
+        代入展開（忽略直接路徑 c′ 時）：Y = [ β₀ + (α₀ + α₂·Mo)·β₁ ] ＋ <strong>(α₁ + α₃·Mo)·β₁</strong>·X<br>
+        ・X 對 Me 之 Simple Slope = <strong>α₁ + α₃·Mo</strong><br>
+        ・X 對 Y 之條件間接效果（Conditional Indirect Effect）= <strong>(α₁ + α₃·Mo)·β₁ = α₁β₁ + (α₃β₁)·Mo</strong><br>
+        ・調節式中介指標：<strong>IMM = α₃ · β₁</strong>（斜率對 Mo 的一階偏導數）
+      </div>
+
+      <h4>(2) 第二階段調節式中介（Second-Stage Moderated Mediation, PROCESS Model 14）</h4>
+      <div class="formula">
+        基本式：Me = α₀ + α₁·X + e<sub>Me</sub>　；　Y = β₀ + β₁·Me + β₂·Mo + β₃·(Me·Mo) + c′·X + e<sub>Y</sub><br>
+        代入展開：Y = β₀ + β₂·Mo + (β₁ + β₃·Mo)·(α₀ + α₁·X) = [ β₀ + β₂·Mo + α₀(β₁ + β₃·Mo) ] ＋ <strong>α₁·(β₁ + β₃·Mo)</strong>·X<br>
+        ・Me 對 Y 之 Simple Slope = <strong>β₁ + β₃·Mo</strong><br>
+        ・X 對 Y 之條件間接效果 = <strong>α₁·(β₁ + β₃·Mo) = α₁β₁ + (α₁β₃)·Mo</strong><br>
+        ・調節式中介指標：<strong>IMM = α₁ · β₃</strong>
+      </div>
+
+      <h4>(3) 雙階段調節式中介（Dual-Stage: 第一與第二階段皆調節，Model 58 / 雙調節 Mo₁, Mo₂）</h4>
+      <div class="formula">
+        基本式：Me = α₀ + α₁·X + α₂·Mo₁ + α₃·(X·Mo₁) + e<sub>Me</sub>　；　Y = β₀ + β₁·Me + β₂·Mo₂ + β₃·(Me·Mo₂) + e<sub>Y</sub><br>
+        ・X 對 Y 之條件間接效果 = <strong>(α₁ + α₃·Mo₁) · (β₁ + β₃·Mo₂)</strong><br>
+        ※ 若 Mo₁ = Mo₂ = W（同一變數同時調節兩階段，PROCESS Model 58），條件間接效果為 W 的<strong>二次曲線函數</strong>：<br>
+        　ω(W) = α₁β₁ + (α₁β₃ + α₃β₁)·W + (α₃β₃)·W²　⇒　<strong>不存在單一線性 IMM</strong>，須直接比較高低水準條件間接效果之差（diff = ω(W_High) − ω(W_Low)）之 95% CI！
+      </div>
+    </div>
+
+    <div data-pane="eq-3way" hidden>
+      <h4>(A) 三向交互作用模型（Three-Way Interaction, PROCESS Model 3）</h4>
+      <div class="formula">
+        Y = b₀ + b₁·X + b₂·Z + b₃·W + b₄·XZ + b₅·XW + b₆·ZW + b₇·XZW + e<br>
+        重組為 X 之斜率：<strong>Simple Slope(Z, W) = b₁ + b₄·Z + b₅·W + b₇·(Z·W)</strong><br>
+        四條線：(1) Z=+SD, W=+SD；(2) Z=+SD, W=−SD；(3) Z=−SD, W=+SD；(4) Z=−SD, W=−SD（檢驗斜率差異用 Dawson &amp; Richter, 2006 公式）
+      </div>
+      <h4>(B) 結構方程模型（SEM）標準矩陣式（LISREL / Bollen 記號）</h4>
+      <div class="formula">
+        外生測量模型（Exogenous Measurement）：<strong>x = τ<sub>x</sub> + Λ<sub>x</sub>·ξ + δ</strong><br>
+        內生測量模型（Endogenous Measurement）：<strong>y = τ<sub>y</sub> + Λ<sub>y</sub>·η + ε</strong><br>
+        結構模型（Structural Model）：<strong>η = α + B·η + Γ·ξ + ζ</strong><br>
+        潛在調節結構方程（LMS）：<strong>η = α + B·η + Γ·ξ + ξ′·Ω·ξ + ζ</strong>　（Ω 為潛在交互作用係數矩陣）
+      </div>
+      <p class="fb">符號對照：ξ = 外生潛在變數、η = 內生潛在變數、Λ = 因素負荷矩陣、τ = 題項截距、δ / ε = 測量誤差、Γ = 外生→內生路徑、B = 內生→內生路徑、ζ = 結構殘差。</p>
+    </div>
+
+    <div data-pane="eq-mlm" hidden>
+      <h4>(A) 多層次階層線性模型（HLM / 跨層調節 Model 11，個人 i 巢套於團隊 j）</h4>
+      <div class="formula">
+        <strong>Level 1（組內）：</strong>Y<sub>ij</sub> = β<sub>0j</sub> + β<sub>1j</sub>·(X<sub>ij</sub> − X̄<sub>·j</sub>) + r<sub>ij</sub>　　（X 採組平均中心化 CWC）<br>
+        <strong>Level 2（組間截距）：</strong>β<sub>0j</sub> = γ<sub>00</sub> + γ<sub>01</sub>·(Z<sub>j</sub> − Z̄) + u<sub>0j</sub>　　（Z 採總平均中心化 GMC）<br>
+        <strong>Level 2（組間斜率）：</strong>β<sub>1j</sub> = γ<sub>10</sub> + <strong>γ<sub>11</sub></strong>·(Z<sub>j</sub> − Z̄) + u<sub>1j</sub>　　（★ γ<sub>11</sub> 為跨層交互作用！）<br>
+        <strong>合併混合式（Mixed Equation）：</strong>Y<sub>ij</sub> = γ<sub>00</sub> + γ<sub>10</sub>X<sub>cwc</sub> + γ<sub>01</sub>Z<sub>gmc</sub> + <strong>γ<sub>11</sub>(X<sub>cwc</sub>·Z<sub>gmc</sub>)</strong> + [ u<sub>0j</sub> + u<sub>1j</sub>X<sub>cwc</sub> + r<sub>ij</sub> ]
+      </div>
+      <h4>(B) 多層次 SEM（MSEM）潛在變異拆解式（Preacher et al., 2010; Lüdtke et al., 2008）</h4>
+      <div class="formula">
+        觀察變數潛在拆解：X<sub>ij</sub> = X<sub>Wij</sub>（純組內） + X<sub>Bj</sub>（潛在組平均）；M<sub>ij</sub> = M<sub>Wij</sub> + M<sub>Bj</sub>；Y<sub>ij</sub> = Y<sub>Wij</sub> + Y<sub>Bj</sub><br>
+        <strong>1-1-1 MSEM：</strong>組內間接效果 = a<sub>w</sub> · b<sub>w</sub>　｜　組間間接效果 = a<sub>b</sub> · b<sub>b</sub>　｜　跨層間接差異 = a<sub>b</sub>b<sub>b</sub> − a<sub>w</sub>b<sub>w</sub><br>
+        <strong>2-1-1 MSEM（X<sub>j</sub> 在組層）：</strong>組間間接效果 = a<sub>b</sub> · b<sub>b</sub>（僅存在於 Between 層次！）
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>五、論文必備 Table 3：階層迴歸／路徑分析結果表範例<span class="en">APA 7th Path Analysis / Regression Table</span></h3>
+<div class="table-wrap"><table>
+  <caption style="caption-side:top;text-align:left;padding:.55rem .75rem;font-size:.88rem"><strong>Table 3</strong><br><em>Unstandardized Path Analysis / Moderated Mediation Results</em></caption>
+  <thead>
+    <tr>
+      <th rowspan="2">Predictor</th>
+      <th colspan="2" style="text-align:center;border-bottom:1px solid var(--line-strong)">Model 1: Mediator (NSA, T2)</th>
+      <th colspan="2" style="text-align:center;border-bottom:1px solid var(--line-strong)">Model 2: Outcome (Task Performance, T3)</th>
+    </tr>
+    <tr><th class="num"><em>b</em></th><th class="num"><em>SE</em></th><th class="num"><em>b</em></th><th class="num"><em>SE</em></th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Intercept</td><td class="num">3.89<sup>***</sup></td><td class="num">.06</td><td class="num">2.41<sup>***</sup></td><td class="num">.22</td></tr>
+    <tr><td>Gender (0 = female, 1 = male)</td><td class="num">.03</td><td class="num">.07</td><td class="num">−.04</td><td class="num">.06</td></tr>
+    <tr><td>Org. tenure</td><td class="num">.01</td><td class="num">.01</td><td class="num">.02<sup>*</sup></td><td class="num">.01</td></tr>
+    <tr><td>Servant leadership (SL, T1)</td><td class="num">.25<sup>***</sup></td><td class="num">.05</td><td class="num">.06</td><td class="num">.06</td></tr>
+    <tr><td>Job autonomy (JA, T1)</td><td class="num">.14<sup>**</sup></td><td class="num">.05</td><td class="num">.08</td><td class="num">.05</td></tr>
+    <tr><td><strong>SL × JA (Interaction)</strong></td><td class="num"><strong>.20<sup>***</sup></strong></td><td class="num"><strong>.05</strong></td><td class="num">—</td><td class="num">—</td></tr>
+    <tr><td>Psychological need satisfaction (NSA, T2)</td><td class="num">—</td><td class="num">—</td><td class="num">.36<sup>***</sup></td><td class="num">.05</td></tr>
+    <tr><td><em>R</em>² (Δ<em>R</em>² for interaction)</td><td class="num" colspan="2" style="text-align:center">.28 (.04<sup>***</sup>)</td><td class="num" colspan="2" style="text-align:center">.25</td></tr>
+  </tbody>
+</table></div>
+<p style="font-size:.83rem;color:var(--muted);margin:-.4rem 0 1rem"><em>Note.</em> <em>N</em> = 286. Unstandardized regression coefficients (<em>b</em>) and standard errors (<em>SE</em>) are reported. Predictors forming the interaction term were grand-mean centered. <sup>*</sup> <em>p</em> &lt; .05. <sup>**</sup> <em>p</em> &lt; .01. <sup>***</sup> <em>p</em> &lt; .001.</p>
+
+<h3>六、<button class="cite-link" data-paper="dorobantu2024">Dorobantu et al. (2024)</button> AMJ Management Research Canvas<span class="en">Research Alignment Blueprint</span></h3>
 <p><em>Academy of Management Journal</em> 編輯團隊提出這套九格畫布，專門解決博士生論文常見的「前言寫一套、方法測另一套、討論講第三套」的斷裂問題：</p>
 <div class="table-wrap"><table>
   <thead><tr><th>畫布模組</th><th>必須回答的核心自檢問題</th></tr></thead>
@@ -467,7 +668,7 @@ OUTPUT:   SAMPSTAT TECH3;       ! TECH3 輸出參數共變矩陣供 Monte Carlo 
   </tbody>
 </table></div>
 
-<h3>三、APA 7th Results 專業撰寫模板（中英對照，點即可複製）<span class="en">Publication-Ready Results Templates</span></h3>
+<h3>七、APA 7th Results 專業撰寫模板（中英對照，點即可複製）<span class="en">Publication-Ready Results Templates</span></h3>
 <div class="impl-box">
   <div class="impl-head">
     <b>直接套用：CFA、中介、潛在調節與多層次 Results 段落</b>
@@ -480,30 +681,31 @@ OUTPUT:   SAMPSTAT TECH3;       ! TECH3 輸出參數共變矩陣供 Monte Carlo 
   <div class="impl-body">
     <div data-pane="zh">
       <div class="code-head"><span>繁體中文 · APA 7th Results 完整骨架</span><button type="button" class="copy-btn">複製</button></div>
-<pre><code>【測量模型與信效度】
-本研究以 R 套件 lavaan（MLR 穩健估計法）與 measureQ（2,000 次 bootstrap）檢驗四因子測量模型。結果顯示假設之四因子模型具備良好整體適配度（χ²(df) = xxx, p &lt; .001, CFI = .96, RMSEA = .05, 90% CI [.04, .06], SRMR = .04），且顯著優於各替代合併模型（Δχ² 均達顯著，p &lt; .001）。各構念之組合信度（CR）介於 .82 至 .91（90% CI 上限皆 ≥ .80），所有標準化因素負荷介於 .68 至 .89，平均變異萃取量（AVE）介於 .58 至 .74（90% CI 上限皆 ≥ .50），且構念間潛在相關均低於 .70（且 AVE 均大於共享變異 r²），依 Cheung 等人（2024）判準，支持良好信度、聚斂效度與區辨效度。
+<pre><code>【測量模型與信效度（對應 Table 2）】
+本研究以 R 套件 lavaan（MLR 穩健估計法）與 measureQ（2,000 次 bootstrap）檢驗四因子測量模型。如表 2 所示，假設之四因子模型具備良好整體適配度（χ²(129) = 184.62, p &lt; .001, CFI = .97, TLI = .96, RMSEA = .04, 90% CI [.03, .05], SRMR = .04），且顯著優於將相關最高兩構念合併之三因子模型（Δχ²(3) = 228.23, p &lt; .001）與單因子模型（Δχ²(6) = 1,060.56, p &lt; .001）。各構念之組合信度（CR）介於 .86 至 .93（90% CI 上限皆 ≥ .80），標準化因素負荷介於 .68 至 .89，AVE 介於 .58 至 .74（90% CI 上限皆 ≥ .50），且潛在相關均低於 .70，依 Cheung 等人（2024）判準支持良好信度、聚斂與區辨效度。
 
-【中介效果】
-在保留 X 對 Y 直接效果（c' = 0.04, SE = 0.06, p = .56）的模型下，X 與 M 呈顯著正相關（a = 0.55, SE = 0.06, p &lt; .001），M 與 Y 亦呈顯著正相關（b = 0.45, SE = 0.06, p &lt; .001）。以 5,000 次偏誤校正拔靴法（bias-corrected bootstrap）估計，X 透過 M 對 Y 之間接效果為 0.25，95% CI [0.18, 0.34] 不包含 0，假設 1 獲得支持。
+【敘述統計與相關（對應 Table 1）】
+表 1 呈現各變數之平均數、標準差、信度與相關係數。僕人領導與心理需求滿足（r = .48, p &lt; .01）及任務績效（r = .31, p &lt; .01）均呈顯著正相關，心理需求滿足亦與任務績效顯著正相關（r = .46, p &lt; .01），初步符合研究假設方向。
 
-【潛在調節與調節式中介】
-依 Cheung 等人（2021）四步驟程序，無交互作用之線性結構模型（Model 2）適配良好。進一步以 modsem 套件之 LMS 估計法加入潛在交互作用項 X × W（Model 3），對數概似差異檢定顯示模型適配顯著改善（D = xx.xx, df = 1, p &lt; .001, ΔR² = .04），潛在交互作用係數顯著為正（a₃ = 0.20, SE = 0.05, p &lt; .001）。以 5,000,000 次蒙地卡羅模擬（mccimm）估計，調節式中介指標 IMM = 0.071，95% 偏誤校正 CI [0.035, 0.116] 不包含 0。條件間接效果顯示，當 W 較高（+1 SD）時間接效果顯著（0.162, 95% CI [0.107, 0.234]），當 W 較低（−1 SD）時則不顯著（0.020, 95% CI [−0.034, 0.076]），假設 2 獲得支持。
+【中介與調節式中介假設檢定（對應 Table 3 與 Figure 1–2）】
+依 Cheung 等人（2021）四步驟程序，無交互作用之線性結構模型適配良好。以 modsem 之 LMS（或 QML）加入潛在交互作用項後，對數概似差異檢定顯示適配顯著改善（D = xx.xx, df = 1, p &lt; .001, ΔR² = .04），交互作用係數顯著為正（a₃ = 0.20, SE = 0.05, p &lt; .001）。簡單斜率分析（如圖 1）顯示，當工作自主性較高（+1 SD）時，僕人領導與心理需求滿足之正向關係較強（b = 0.41, SE = 0.06, p &lt; .001）；較低（−1 SD）時則不顯著（b = 0.09, SE = 0.07, p = .19）。Johnson-Neyman 分析（如圖 2）進一步指出，當中心化工作自主性大於 −0.35（佔樣本 68.2%）時，該斜率始達顯著。以 5,000,000 次蒙地卡羅模擬（mccimm）估計，IMM = 0.071，95% 偏誤校正 CI [0.035, 0.116] 不包含 0，支持假設 2。
 
 【穩健性檢查】
 依 Becker 等人（2016）建議，本研究同時執行不含控制變數之分析，所有假設之顯著性與方向均維持不變。</code></pre>
     </div>
     <div data-pane="en" hidden>
       <div class="code-head"><span>English · APA 7th Publication-Ready Paragraph</span><button type="button" class="copy-btn">複製</button></div>
-<pre><code>Measurement Model. Following Cheung et al.'s (2024) best-practice recommendations, we evaluated our measurement model using CFA with MLR estimation and the measureQ package in R (2,000 bootstrap samples). The hypothesized four-factor model demonstrated good fit to the data, χ²(df) = xxx, p &lt; .001, CFI = .96, RMSEA = .05 (90% CI [.04, .06]), SRMR = .04, and fitted significantly better than alternative nested models. Construct reliabilities (CR) ranged from .82 to .91, all standardized factor loadings exceeded .68, AVEs ranged from .58 to .74, and inter-factor correlations were below .70, indicating no concerns regarding reliability, convergent validity, or discriminant validity.
+<pre><code>Measurement Model and Descriptive Statistics. Following Cheung et al.'s (2024) recommendations, we evaluated our measurement model using CFA with MLR estimation and the measureQ package in R (2,000 bootstrap samples). As shown in Table 2, the hypothesized four-factor model fit the data well, χ²(129) = 184.62, p &lt; .001, CFI = .97, TLI = .96, RMSEA = .04 (90% CI [.03, .05]), SRMR = .04, and fitted significantly better than all alternative nested models, including a three-factor model combining the two most highly correlated constructs (Δχ²[3] = 228.23, p &lt; .001) and a one-factor model (Δχ²[6] = 1,060.56, p &lt; .001). Construct reliabilities ranged from .86 to .93, AVEs ranged from .58 to .74, and inter-factor correlations were below .70, supporting reliability, convergent validity, and discriminant validity. Table 1 presents means, standard deviations, reliabilities, and bivariate correlations.
 
-Hypothesis Testing. Accounting for the direct path from X to Y (c' = 0.04, SE = 0.06, p = .56), the indirect effect of X on Y via M was positive and significant (ab = 0.25, 95% bias-corrected bootstrap CI [0.18, 0.34]), supporting Hypothesis 1. Following Cheung et al. (2021), adding the latent interaction term (X × W) via LMS significantly improved model fit (ΔR² = .04, D = xx.xx, df = 1, p &lt; .001; a₃ = 0.20, SE = 0.05, p &lt; .001). Monte Carlo simulations (5,000,000 replications) yielded a significant index of moderated mediation (IMM = 0.071, 95% BC CI [0.035, 0.116]). Specifically, the conditional indirect effect was significant at high W (+1 SD: 0.162, 95% BC CI [0.107, 0.234]) but nonsignificant at low W (−1 SD: 0.020, 95% BC CI [−0.034, 0.076]), supporting Hypothesis 2.
+Hypothesis Testing. Following Cheung et al. (2021), adding the latent interaction term via LMS/QML significantly improved model fit (ΔR² = .04, D = xx.xx, df = 1, p &lt; .001; a₃ = 0.20, SE = 0.05, p &lt; .001; Table 3). Simple slope analyses (Figure 1) indicated that the relationship was stronger at high (+1 SD: b = 0.41, SE = 0.06, p &lt; .001) than at low levels of the moderator (−1 SD: b = 0.09, SE = 0.07, p = .19). Johnson–Neyman analyses (Figure 2) revealed that the slope became significant when the centered moderator exceeded −0.35 (68.2% of the sample). Monte Carlo simulations (5,000,000 replications) yielded a significant index of moderated mediation (IMM = 0.071, 95% BC CI [0.035, 0.116]), supporting Hypothesis 2.
 
-Supplementary Analyses. In accordance with Becker et al. (2016), we re-estimated all models without control variables; the pattern and statistical significance of all focal results remained unchanged.</code></pre>
+Supplementary Analyses. Consistent with Becker et al. (2016), re-estimating all models without control variables yielded an identical pattern of results.</code></pre>
     </div>
     <div data-pane="chk" hidden>
       <ul>
         <li>統計符號斜體規範：<em>N</em>, <em>M</em>, <em>SD</em>, <em>r</em>, <em>b</em>, <em>SE</em>, <em>t</em>, <em>F</em>, <em>p</em>, <em>R</em>² 斜體；希臘字母 χ², β, α, ω, λ 正體；小於 1 且不可能超過 1 的統計量（<em>p</em>, <em>r</em>, CFI, RMSEA, SRMR, AVE, CR）<strong>不寫前導零</strong>（寫 <code>.05</code> 而非 <code>0.05</code>）。</li>
-        <li>切勿把兩套軟體（如 R 的 SRMR 與 Mplus 的係數）混搭在同一張表中，請清楚交代所用軟體與版本號（例如 R 4.6.1 / lavaan 0.7-3 / modsem 1.0.24）。</li>
+        <li>表格三線無直線、小數點對齊、除 <em>p</em> 值外一律兩位小數、<code>= &lt; &gt;</code> 前後空格、註腳交代 <em>N</em> 與虛擬變數 0/1 編碼。</li>
+        <li>切勿把兩套軟體（如 R 的 SRMR 與 Mplus 的係數）混搭在同一張表中，請清楚交代軟體與套件版本號。</li>
         <li>橫斷面資料一律避免 <em>causes / leads to / increases</em>，改用 <em>is positively associated with / is related to</em>。</li>
         <li>雙尾顯著速算：<code>t = Estimate / SE</code>；|t| &gt; 1.96 ⇒ p &lt; .05；|t| &gt; 2.58 ⇒ p &lt; .01；|t| &gt; 3.29 ⇒ p &lt; .001。</li>
       </ul>
@@ -514,7 +716,7 @@ Supplementary Analyses. In accordance with Becker et al. (2016), we re-estimated
 <div class="instructor-box">
   <h4>🎓 授課備課提示：期末專題設計靈感（借鏡 Gordon 教授評量法）</h4>
   <ul>
-    <li>Gordon 2025 課綱最精彩的訓練方式是「<strong>拿一篇剛發表在 <em>JAP / JOB / AMJ</em> 的實證論文＋其模擬資料集，請學生重跑完整 SEM 分析並自己重寫一次 Results 章節</strong>」。這種真實模擬對照訓練，能最快把學生的語法能力轉化為論文發表即戰力！</li>
+    <li>Gordon 2025 課綱最精彩的訓練方式是「<strong>拿一篇剛發表在 <em>JAP / JOB / AMJ</em> 的實證論文＋其模擬資料集，請學生重跑完整 SEM 分析並自己重寫一次 Results（含 Table 1 相關表、Table 2 CFA 比較表、Table 3 路徑表與調節/JN 圖）</strong>」。這種真實模擬對照訓練，能最快把學生的語法能力轉化為論文發表即戰力！</li>
   </ul>
 </div>
 `

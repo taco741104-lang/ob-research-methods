@@ -40,10 +40,11 @@ window.OB_CHAPTERS_PART1 = [
   <button type="button" class="map-card" data-jump-ch="c08"><span class="t">08 · 中介效果與拔靴檢定</span><span class="d">a×b 非常態分配、為何淘汰 Baron &amp; Kenny 與 Sobel、Bootstrap vs MCCIMM</span></button>
   <button type="button" class="map-card" data-jump-ch="c09"><span class="t">09 · 調節、JN、LMS、QML 與 SAM</span><span class="d">中心化迷思、Simple Slopes、Johnson-Neyman、Gardner 分類、modsem (LMS/QML) 與 lavaan SAM</span></button>
   <button type="button" class="map-card" data-jump-ch="c10"><span class="t">10 · 調節式中介與三向交互</span><span class="d">Model 7 / 14 推導、IMM = a₃b、三向交互作用、RCS-LMS 與 momo / mccimm</span></button>
+  <button type="button" class="map-card" data-jump-ch="c10b"><span class="t">10B · 調節圖與 JN 圖作圖實戰</span><span class="d">四個畫圖點推導、Excel/Dawson、R interactions/modsem ggplot2 期刊黑白線圖與 Johnson-Neyman 圖</span></button>
   <button type="button" class="map-card" data-jump-ch="c11"><span class="t">11 · 測量恆等性（ME/I）</span><span class="d">Configural → Metric → Scalar、ΔCFI ≥ −.01、效果編碼、MEI 套件與二階因素恆等性</span></button>
   <button type="button" class="map-card" data-jump-ch="c12"><span class="t">12 · 縱貫面板模型與 LOOP</span><span class="d">流失偏誤、LGCM、CLPM (lag 1/2)、RI-CLPM、LGCMSR vs ALT 模型選擇樹</span></button>
   <button type="button" class="map-card" data-jump-ch="c13"><span class="t">13 · 多層次、聚合與 MSEM</span><span class="d">ICC(1)/ICC(2)/rwg(j)、Chan 團隊構念、中心化、MLM vs MSEM、ESM 與 lavaan 跨層</span></button>
-  <button type="button" class="map-card" data-jump-ch="c14"><span class="t">14 · APA 7th 報告與 AMJ Canvas</span><span class="d">選方法小幫手、AMJ Management Research Canvas（Dorobantu et al., 2024）與 Results 句型</span></button>
+  <button type="button" class="map-card" data-jump-ch="c14"><span class="t">14 · Results 撰寫、表格與公式大全</span><span class="d">APA 7th 相關係數表、CFA 替代模型比較表、六大架構數學方程式推導、AMJ Canvas 與中英模板</span></button>
 </div>
 
 <h3>本平台如何同時作為「研究手冊」與「授課教案」<span class="en">Dual-Purpose Design</span></h3>

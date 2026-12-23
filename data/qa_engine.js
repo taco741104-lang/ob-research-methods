@@ -7,6 +7,8 @@
 window.OB_QA_PROMPTS = [
   "何謂 SEM？它和傳統迴歸差在哪？",
   "我要怎麼用 R 做跨層次研究與日記研究（ESM）？",
+  "如何畫二向／三向調節圖與 Johnson-Neyman（JN）圖？",
+  "論文 Results 怎麼呈現相關係數表、CFA 比較表與研究架構公式？",
   "Mplus 的 BY、ON、WITH、|、XWITH 語法怎麼看？",
   "怎麼用 R 跑潛在交互作用與調節式中介（modsem / QML / SAM / mccimm）？",
   "什麼時候該用 CLPM，什麼時候用 RI-CLPM？",
@@ -245,6 +247,40 @@ RICLPM(data.source = Data, no.waves = 3, lag = 1, X = "mTrust", Y = "mLonely")`,
     labs: ["lab-icc"],
     codes: ["code-multilevel-agg"],
     papers: ["james1993", "bliese2000", "enders2007", "chan2019"]
+  },
+  {
+    id: "qa-plotting-jn-mod",
+    title: "如何畫二向／三向調節圖與 Johnson-Neyman（JN）圖？（Excel / R ggplot2 / modsem）",
+    keywords: ["作圖", "畫圖", "繪圖", "調節圖", "交互作用圖", "jn圖", "johnson-neyman圖", "四個畫圖點", "dawson", "cahost", "ggplot", "plot_jn", "interact_plot"],
+    answer: `我們已增設獨立章節 <strong>CH 10B（統計作圖實戰）</strong>完整涵蓋四種期刊級圖表作法：
+<ul>
+  <li><strong>① 代數重組與四個畫圖點（Excel / Dawson）：</strong>X 與 Mo 中心化、<strong>Y 不中心化</strong>，改寫為 <code>Y = (β₀ + β₂Mo) + (β₁ + β₃Mo)X</code>，代入 X、Mo 之 ±1 SD 算出四個點（傳統階層迴歸須額外查係數共變數矩陣算 SE；PROCESS 直接給四點）。</li>
+  <li><strong>② 觀察變數二向調節與 JN 圖（R <code>interactions</code> + <code>ggplot2</code>）：</strong>用 <code>interact_plot()</code> 畫黑白實虛線（線上標註 <code>b, SE, p</code>），用 <code>johnson_neyman()</code> 或 Excel <strong>CAHOST</strong> 畫 JN 顯著區間圖（橫軸 W 全觀察範圍、縱軸簡單斜率、標示臨界轉折點與佔比）。</li>
+  <li><strong>③ 潛在變數調節與三向調節中介圖（R <code>modsem</code> / <code>mccimm</code>）：</strong>用 <code>plot_interaction()</code>、<code>plot_jn()</code> 及 <code>p_int + scale_linetype_manual(...)</code> 輸出 300 dpi <em>JAP / AMJ</em> 規格圖檔。</li>
+</ul>`,
+    miniCode: `library(interactions); library(ggplot2)
+fit <- lm(Y ~ Xc * Moc, data = d)
+interact_plot(fit, pred = Xc, modx = Moc, colors = c("#111","#111"), lty = c("dashed","solid")) + theme_classic()
+johnson_neyman(fit, pred = Xc, modx = Moc)$plot + theme_classic()`,
+    chapters: ["c10b", "c09", "c10"],
+    labs: ["lab-mod", "lab-cind"],
+    codes: ["code-plotting-apa"],
+    papers: ["dawson2014", "carden2017", "aiken1991", "slupphaug2024"]
+  },
+  {
+    id: "qa-results-tables-equations",
+    title: "論文研究結果（Results）怎麼寫？相關係數表、CFA 比較表與研究架構公式大全",
+    keywords: ["研究結果", "results", "相關係數表", "相關表", "如何呈現cfa", "cfa表", "替代模型", "架構公式", "研究架構公式", "數學公式", "推導公式", "三線表", "apa表格"],
+    answer: `<strong>CH 14</strong> 已完整收錄可直接套用的出版級表格、中英段落與六大架構公式：
+<ul>
+  <li><strong>① Table 1 相關係數表：</strong>APA 三線無直線、小數點兩位、r/α/CR 不寫前導零、對角線括號放信度（SEM 用 <code>measureQ</code> Table 2 潛在相關＋CR/AVE；迴歸用 Table 3 觀察相關＋α）、註腳必交代 <em>N</em> 與虛擬變數 0/1 編碼。</li>
+  <li><strong>② Table 2 CFA 替代模型比較表：</strong>由上而下呈現「假設完整模型 → 合併相關最高兩構念 → 合併同源/同時點構念 → 單因子模型」，報 χ², df, Satorra-Bentler Δχ²(Δdf), CFI, TLI, RMSEA [90% CI], SRMR。</li>
+  <li><strong>③ 研究架構數學公式大全：</strong>完整收錄中介、二向調節與 Simple Slope SE、<strong>熊老師調節式中介推導（Model 7 第一階段、Model 14 第二階段、Model 58 雙階段二次函數）</strong>、三向交互、SEM 矩陣式（x = τ + Λξ + δ）與多層次 Level-1/Level-2/MSEM 方程式！</li>
+</ul>`,
+    chapters: ["c14", "c10b", "c07"],
+    labs: ["lab-pick"],
+    codes: ["code-plotting-apa", "code-cfa-mq"],
+    papers: ["dorobantu2024", "cheung2024", "becker2016"]
   },
   {
     id: "qa-slr-writing",

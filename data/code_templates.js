@@ -634,5 +634,38 @@ OUTPUT:   SAMPSTAT TECH3;`,
       { line: "slope1 ON tSL (a3);  [slope1] (a1);", explain: "在團隊層以高層變數 tSL 預測隨機斜率（命名為 a3），並將平均斜率截距命名為 a1。" },
       { line: "MODEL CONSTRAINT: NEW(IMM); IMM = a3*b;", explain: "計算跨層調節式中介指標 IMM = a3 × b（因多層次不能跑 Bootstrap，加 OUTPUT: TECH3; 輸出共變矩陣供 R/線上計算器跑 Monte Carlo CI）。" }
     ]
+  },
+  {
+    id: "code-plotting-apa",
+    title: "期刊級視覺化作圖（二向／三向調節圖 & JN 圖）＋ APA 相關表與 CFA 替代模型比較表",
+    category: "作圖與 APA 報告",
+    lang: "r",
+    chapter: "c10b",
+    desc: "一鍵產出 JAP/AMJ 黑白雙線調節圖、Johnson-Neyman 圖（interactions / modsem）、measureQ 相關表與 lavaan Satorra-Bentler CFA 替代模型比較表。",
+    rCode: `library(interactions); library(ggplot2); library(lavaan); library(measureQ)
+
+# === 1. JAP 規格二向調節圖（黑白實虛線 + 300 dpi）===
+d$Xc <- d$X - mean(d$X); d$Moc <- d$Mo - mean(d$Mo)
+fit_lm <- lm(Y ~ Xc * Moc, data = d)
+p_mod <- interact_plot(fit_lm, pred = Xc, modx = Moc,
+                       colors = c("#111111", "#111111"), lty = c("dashed", "solid"),
+                       modx.labels = c("Lower Mo (-1 SD)", "Higher Mo (+1 SD)")) +
+  labs(x = "Independent Variable (X)", y = "Outcome (Y)") +
+  theme_classic(base_size = 12)
+ggsave("Figure1_Moderation.png", p_mod, width = 16, height = 11, units = "cm", dpi = 300)
+
+# === 2. Johnson-Neyman（JN）顯著區間圖 ===
+p_jn <- johnson_neyman(fit_lm, pred = Xc, modx = Moc, alpha = 0.05)$plot +
+  labs(title = NULL, x = "Centered Moderator (Mo)", y = "Simple Slope of X on Y") +
+  theme_classic(base_size = 12)
+ggsave("Figure2_JN.png", p_jn, width = 17, height = 11, units = "cm", dpi = 300)
+
+# === 3. CFA 替代模型比較表（MLR + Satorra-Bentler Δχ²）===
+f4 <- cfa(m4, data = d, estimator = "MLR")
+f3 <- cfa(m3_combine_highest_r, data = d, estimator = "MLR")
+f1 <- cfa(m1_one_factor, data = d, estimator = "MLR")
+idx <- c("chisq.scaled","df.scaled","cfi.scaled","tli.scaled","rmsea.scaled","srmr")
+round(rbind(M4 = fitMeasures(f4, idx), M3 = fitMeasures(f3, idx), M1 = fitMeasures(f1, idx)), 3)
+lavTestLRT(f4, f3); lavTestLRT(f4, f1)`
   }
 ];
