@@ -1,0 +1,672 @@
+/* ==========================================================================
+   Track 2 (中階：SEM 核心、CFA/信效度、中介、調節、調節式中介與三向交互)
+   Chapters: c06, c07, c08, c09, c10
+   ========================================================================== */
+
+window.OB_CHAPTERS_PART2 = [
+  {
+    id: "c06",
+    num: "06",
+    level: "l2",
+    levelLabel: "中階",
+    group: "中階 · SEM 核心與中介調節",
+    title: "SEM 核心原理、模型識別、適配指標與估計法",
+    en: "Structural Equation Modeling (SEM): Identification, Model Fit, Estimators & Missing Data",
+    source: "依據：Gordon SEM 入門 Day 3 上/下午、Day 4 上午；熊欣華 單元 11、Mplus 範例教材；張偉雄等 (2023)；Gana & Broc (2019)；Rosseel (2023)",
+    papers: ["cheung2023_ch", "gana2019", "rosseel2023"],
+    body: `
+<div class="key-box">
+  <h4>本章要能說明的事</h4>
+  <ul>
+    <li><strong>SEM ＝ 測量模型（Measurement Model，CFA）＋ 結構模型（Structural Model，路徑迴歸）</strong>。它本質上是「理論假設檢定」工具，最大價值是把<strong>測量誤差明確納入估計</strong>，同時處理多個依變數與潛在構念。</li>
+    <li>運作原理：反覆調整未知參數，使<strong>模型隱含共變數矩陣 Σ(θ)</strong> 盡可能逼近<strong>樣本觀察共變數矩陣 S</strong>。</li>
+    <li>識別先數自由度：<code>df = p(p+1)/2 − q</code>（p 為觀察指標數、q 為自由參數數）。單因素至少需 3 題才可識別、4 題以上才過度識別（可檢驗適配）。</li>
+    <li>Gordon 適配鐵則：<strong>CFI（≥ .90 / 理想 .95）、RMSEA（&lt; .08 / 理想 .06）、SRMR（&lt; .08）三者必須同時過關</strong>！χ² 只報不評；TLI 遠低於 CFI 是警訊；適配不過時，係數一律不解讀。</li>
+  </ul>
+</div>
+
+<h3>一、lavaan 與 Mplus 核心運算子對照<span class="en">Syntax Operators</span></h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>模型意義</th><th>R <code>lavaan</code></th><th>Mplus</th></tr></thead>
+  <tbody>
+    <tr><td>潛在變數測量模型（Factor loading）</td><td><code>F =~ x1 + x2 + x3</code></td><td><code>F BY x1 x2 x3;</code></td></tr>
+    <tr><td>結構迴歸路徑（Regression）</td><td><code>Y ~ X + M</code></td><td><code>Y ON X M;</code></td></tr>
+    <tr><td>共變數 / 殘差變異（Covariance / Variance）</td><td><code>x1 ~~ x2</code></td><td><code>x1 WITH x2;</code></td></tr>
+    <tr><td>截距 / 平均數（Intercept / Mean）</td><td><code>x1 ~ 1</code></td><td><code>[x1];</code></td></tr>
+    <tr><td>固定參數值（Fixed parameter）</td><td><code>F =~ 1*x1</code></td><td><code>F BY x1@1;</code></td></tr>
+    <tr><td>參數命名與自訂間接效果</td><td><code>M ~ a*X</code> 與 <code>ind := a*b</code></td><td><code>M ON X (a);</code> 與 <code>MODEL CONSTRAINT: NEW(ind); ind = a*b;</code></td></tr>
+  </tbody>
+</table></div>
+
+<h3>二、模型識別與潛在變數尺度設定（Scale Setting）<span class="en">Identification &amp; Scaling</span></h3>
+<div class="formula">自由度 df = p(p + 1) / 2 − q　　（含平均結構時，已知資訊另加 p 個樣本平均數）</div>
+<ul>
+  <li><strong>識別不足（Under-identified, df &lt; 0）：</strong>未知數多於方程式，無唯一解（例：單一潛在變數僅 2 題且未與其他因素連結）。</li>
+  <li><strong>恰好識別（Just-identified / Saturated, df = 0）：</strong>參數剛好完全重現樣本共變矩陣，χ² = 0、CFI = 1，<strong>無法檢驗整體適配度</strong>（例：單因素 3 題 CFA 或飽和路徑模型）。</li>
+  <li><strong>過度識別（Over-identified, df &gt; 0）：</strong>已知資訊大於待估參數，才能檢驗模型與資料的適配度（例：單因素 4 題以上，df = 2）。</li>
+  <li><strong>尺度設定三法：</strong>(1) 參照題法（固定第一題 λ = 1，軟體預設）；(2) 標準化法（固定潛在變異數 = 1）；(3) <strong>效果編碼法（Effect Coding：平均負荷 = 1、平均截距 = 0）</strong>，跨群組與縱貫恆等性檢定時 Gordon 最推薦！</li>
+</ul>
+
+<h3>三、適配指標全解析與動態計算器<span class="en">Goodness-of-Fit Indices</span></h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>指標</th><th>類別</th><th>偵測重點</th><th>Gordon 建議門檻</th></tr></thead>
+  <tbody>
+    <tr><td><strong>χ² (df, p)</strong></td><td>絕對適配</td><td>完全適配假設；樣本一大幾乎必然顯著</td><td><strong>必須報告，但不作為拒絕模型的唯一依據</strong></td></tr>
+    <tr><td><strong>RMSEA</strong> (90% CI)</td><td>精簡校正絕對適配</td><td>每自由度的失配程度，對小自由度與錯誤負荷敏感</td><td>&lt; .05 良好；<strong>&lt; .08 可接受</strong>（測量模型理想 ≤ .06）</td></tr>
+    <tr><td><strong>CFI</strong></td><td>增量相對適配</td><td>相較獨立基線模型（Null Model）改善比例</td><td><strong>≥ .90 最低門檻</strong>；≥ .95 理想</td></tr>
+    <tr><td><strong>SRMR</strong></td><td>殘差絕對適配</td><td>樣本與模型隱含相關矩陣之標準化殘差均方根</td><td><strong>&lt; .08</strong>（對結構路徑誤設特別敏感）</td></tr>
+    <tr><td><strong>TLI (NNFI)</strong></td><td>增量（懲罰複雜度）</td><td>懲罰過多無效參數</td><td>可不單獨報，但<strong>若 TLI 明顯低於 CFI 是模型過繁或有問題的警訊</strong></td></tr>
+    <tr><td><strong>AIC / BIC</strong></td><td>資訊準則</td><td>比較非巢狀替代模型（數值越小越好）</td><td>無絕對門檻，僅供同資料之模型相對比較</td></tr>
+  </tbody>
+</table></div>
+<p class="fb">※ 現代頂尖期刊<strong>已淘汰</strong> GFI、AGFI、χ²/df（Normed Chi-square），勿再當主力指標報告。</p>
+
+<div data-lab="lab-fit"></div>
+
+<h3>四、估計法（ML vs. MLR）、遺漏值（FIML）與模型修正倫理<span class="en">Estimators, Missing Data &amp; Modification</span></h3>
+<ul>
+  <li><strong>ML vs. MLR：</strong>常態連續資料用 <strong>ML</strong>；管理問卷常略偏態，Gordon 建議一般估計一律用 <strong>MLR（Robust Maximum Likelihood）</strong>取得 Satorra-Bentler / Yuan-Bentler 穩健標準誤與校正卡方。<em>注意：執行 bootstrap 時須切回 ML（因 MLR 不與 bootstrap 並用）</em>。</li>
+  <li><strong>遺漏值處理：</strong>拒絕傳統均值填補（mean imputation）與成對刪除；先執行 <strong>Little's MCAR 檢定</strong>（<code>naniar::mcar_test()</code>），確認單一變數遺漏比例 &lt; 20%，在 SEM 中採用 <strong>FIML（Full Information Maximum Likelihood，<code>missing = "fiml"</code>）</strong>（Mplus 預設即為 FIML）。</li>
+  <li><strong>修正指標（Modification Index, MI）的底線：</strong>MI 代表放開某條限制後 χ² 的預期下降量。<strong>絕不可單憑 MI 大小就胡亂加殘差相關（correlated residuals）！</strong>唯一廣受接受的殘差相關是「<strong>同一題項跨時間重複測量</strong>」或「明確共同措辭/反向題」。若因理論未包含之直接路徑導致失配，補上後須於文中誠實標註為事後修正（post-hoc modification）。</li>
+  <li><strong>Gordon 的 lavaan 讀輸出三步鐵律：</strong>① 先檢查是否收斂且無不可接受解（Heywood case：負變異數、r &gt; 1）→ ② 檢視 CFI/RMSEA/SRMR 三者全過 → ③ 最後才看係數與顯著性！</li>
+</ul>
+
+<div class="impl-box">
+  <div class="impl-head">
+    <b>實作對照：完整 SEM 工作流程（平行中介）</b>
+    <div class="seg">
+      <button type="button" class="on" data-tab="r">R · lavaan 五步驟</button>
+      <button type="button" data-tab="mplus">Mplus 對照</button>
+      <button type="button" data-tab="read">輸出欄位對照</button>
+    </div>
+  </div>
+  <div class="impl-body">
+    <div data-pane="r">
+      <div class="code-head"><span>R · lavaan 完整五步驟（Import → Specify → Estimate → Retrieve → Save）</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>library(lavaan)
+d &lt;- read.csv("Example_A1.csv")
+
+model &lt;- '
+  M1 ~ a1*X
+  M2 ~ a2*X
+  Y  ~ b1*M1 + b2*M2 + c*X       # 務必保留直接效果 c
+  M1 ~~ M2                       # 平行中介之殘差共變
+  M1 + M2 + Y ~ age + tenure     # 控制變數
+  ind1 := a1*b1; ind2 := a2*b2; diff := ind1 - ind2
+'
+fit &lt;- sem(model, data = d, estimator = "MLR", missing = "fiml")
+summary(fit, fit.measures = TRUE, standardized = TRUE, rsquare = TRUE)
+modindices(fit, sort. = TRUE, minimum.value = 10)
+sink("SEM_output.txt"); summary(fit, fit.measures = TRUE, standardized = TRUE); sink()</code></pre>
+    </div>
+    <div data-pane="mplus" hidden>
+      <div class="code-head"><span>Mplus · 等價語法（預設即採 FIML）</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>TITLE:    Parallel mediation with MLR;
+DATA:     FILE = exampleA1.dat;
+VARIABLE: NAMES = id X M1 M2 Y age tenure;
+          USEVARIABLES = X M1 M2 Y age tenure;
+          MISSING = ALL (-999);
+ANALYSIS: ESTIMATOR = MLR;
+MODEL:    M1 ON X (a1);
+          M2 ON X (a2);
+          Y  ON M1 (b1) M2 (b2) X (c);
+          M1 WITH M2;
+          M1 M2 Y ON age tenure;
+MODEL CONSTRAINT:
+          NEW(ind1 ind2 diff);
+          ind1 = a1*b1; ind2 = a2*b2; diff = ind1 - ind2;
+OUTPUT:   SAMPSTAT STDYX MODINDICES(10);</code></pre>
+    </div>
+    <div data-pane="read" hidden>
+      <div class="table-wrap"><table>
+        <thead><tr><th>查核項目</th><th>R <code>lavaan</code></th><th>Mplus <code>.out</code></th></tr></thead>
+        <tbody>
+          <tr><td>收斂狀態</td><td><code>lavaan ... ended normally</code></td><td><code>THE MODEL ESTIMATION TERMINATED NORMALLY</code></td></tr>
+          <tr><td>完全標準化係數</td><td><code>Std.all</code></td><td><code>STDYX Standardization</code></td></tr>
+          <tr><td>自訂參數（間接效果）</td><td><code>Defined Parameters</code></td><td><code>New/Additional Parameters</code></td></tr>
+          <tr><td>巢狀模型卡方差異</td><td><code>lavTestLRT(fit0, fit1)</code></td><td>Satorra-Bentler scaled χ² 差異（用 MLR 校正公式）</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<div class="instructor-box">
+  <h4>🎓 授課備課提示：點破「χ² 顯著是不是模型就沒救了？」</h4>
+  <ul>
+    <li>直接用上方的「<strong>從 χ² 算 RMSEA 與 CFI 互動實驗室</strong>」現場把樣本數 N 從 301 調到 3,000、χ² 等比例放大 10 倍，讓學生親眼看到 RMSEA 紋風不動、χ² 卻爆炸顯著，立刻秒懂為何 χ² 只報不評。</li>
+  </ul>
+</div>
+`
+  },
+  {
+    id: "c07",
+    num: "07",
+    level: "l2",
+    levelLabel: "中階",
+    group: "中階 · SEM 核心與中介調節",
+    title: "CFA 與信效度四步驟、二階因素與 measureQ",
+    en: "CFA, Four-Step Measurement Quality, Second-Order Factors & measureQ",
+    source: "依據：Gordon SEM Day 4 上/下午、Day 5 上午；Cheung, Cooper-Thomas, Lau & Wang (2024, APJM) 全文；熊欣華 單元 09、第四次小考 Q2",
+    papers: ["cheung2024", "cheung2023_ch"],
+    body: `
+<div class="key-box">
+  <h4>本章要能說明的事</h4>
+  <ul>
+    <li>測量模型（Measurement Model）報告的<strong>不可跳躍四步驟</strong>：<strong>① 整體模型適配 → ② 信度（Reliability: CR / ω<sub>H</sub>）→ ③ 聚斂效度（Convergent Validity: λ 與 AVE）→ ④ 區辨效度（Discriminant Validity）</strong>。前一步不過，後面數字都會失真！</li>
+    <li><strong>AVE（Average Variance Extracted）是聚斂效度指標，絕非信度指標</strong>（第四次小考 Q2）。</li>
+    <li><button class="cite-link" data-paper="cheung2024">Cheung et al. (2024, APJM)</button> 革新貢獻：不再只拿「點估計」硬比門檻，而是以 <strong>2,000 次 bootstrap 90% 百分位信賴區間（單尾 α = .05）</strong>考量抽樣誤差，將品質分為「無疑慮 / 輕微疑慮 / 重大疑慮」三級，並透過 <code>measureQ</code> 套件一鍵產出期刊級報表。</li>
+    <li><strong>強烈反對題目打包（Item Parceling）：</strong>打包會掩蓋多維度失配、破壞恆等性與區辨效度檢驗；若模型過大，應改用 <strong>RCS（信度校正單一指標）</strong>。</li>
+  </ul>
+</div>
+
+<h3>一、三種信度指標的精準分工<span class="en">Cronbach's α vs. CR (ω) vs. ω_H</span></h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>指標</th><th>統計假設</th><th>適用情境</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Cronbach's α</strong></td><td>假設所有題項因素負荷完全相等（tau-equivalent），實務幾乎不成立</td><td>僅當後續使用「加總/平均分數」跑路徑分析或 PROCESS 時報告</td></tr>
+    <tr><td><strong>CR（Construct / Composite Reliability，即 McDonald's ω）</strong></td><td>允許各題負荷不同（congeneric model）</td><td><strong>一階潛在變數進行 SEM 時的標準信度指標</strong>（≥ .70 可接受，≥ .80 理想）</td></tr>
+    <tr><td><strong>ω<sub>H</sub>（Omega Hierarchical）</strong></td><td>僅計算二階一般因素解釋的共同變異比例</td><td><strong>二階因素（Second-order factor）</strong>如工作敬業（活力+奉獻+專注）時必報！報 α 是錯的</td></tr>
+  </tbody>
+</table></div>
+<div class="formula">CR = (Σλ<sub>i</sub>)² / [ (Σλ<sub>i</sub>)² + Σ(1 − λ<sub>i</sub>²) ]　　AVE = (Σλ<sub>i</sub>²) / k　　（λ<sub>i</sub> 為完全標準化因素負荷）</div>
+
+<div data-lab="lab-cr"></div>
+
+<h3>二、<button class="cite-link" data-paper="cheung2024">Cheung et al. (2024)</button> 考量抽樣誤差之三級判準表<span class="en">Sampling-Error-Adjusted Criteria (measureQ)</span></h3>
+<p>點估計 AVE = .48 不代表「顯著低於 .50」；同理，相關 r = .72 也不一定顯著高於 .70。<code>measureQ</code> 透過 bootstrap 計算 <strong>90% 百分位信賴區間（ULCI = 95th percentile；LLCI = 5th percentile）</strong>執行單尾 5% 檢定：</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>檢核面向</th><th class="fail">重大疑慮（Major Concern）</th><th class="mid">輕微疑慮（Minor Concern）</th><th class="pass">無疑慮（No Concern）</th><th>measureQ 下標記號</th></tr></thead>
+  <tbody>
+    <tr><td>信度（CR 或 ω<sub>H</sub>）</td><td>ULCI &lt; .70</td><td>.70 ≤ ULCI &lt; .80</td><td>ULCI ≥ .80</td><td><code>A</code>（&lt;.70）/ <code>B</code>（&lt;.80）</td></tr>
+    <tr><td>標準化負荷 λ</td><td>ULCI &lt; .50</td><td>.50 ≤ ULCI &lt; .70</td><td>ULCI ≥ .70</td><td><code>a</code>(&lt;.4) / <code>b</code>(&lt;.5) / <code>c</code>(&lt;.7)</td></tr>
+    <tr><td>聚斂效度 AVE</td><td>ULCI &lt; .50</td><td>—</td><td>ULCI ≥ .50</td><td><code>#</code>（顯著低於 .50）</td></tr>
+    <tr><td>區辨：AVE vs. 共享變異 r²</td><td>ULCI(AVE − r²) &lt; 0</td><td>—</td><td>ULCI(AVE − r²) ≥ 0</td><td><code>$</code>（Fornell-Larcker 違背）</td></tr>
+    <tr><td>區辨：構念間相關 r</td><td>LLCI(r) &gt; .85</td><td>.70 &lt; LLCI(r) ≤ .85</td><td>LLCI(r) ≤ .70</td><td>無符號表示無區辨疑慮</td></tr>
+  </tbody>
+</table></div>
+<p class="fb">※ <strong>無下標 = 過關</strong>！另外 <code>measureQ</code> 會自動輸出 Excel 檔：<strong>Table 2</strong>（潛在相關、無星號、對角線為 CR）用於 SEM 論文；<strong>Table 3</strong>（觀察相關、含 α 與星號）用於迴歸/PROCESS 論文。Cheung et al. (2024) 亦證明 Henseler et al. (2015) 的 HTMT 公式僅在標準化題目平均時精確，Gordon 建議使用 <code>measureQ</code> 判準後已不必額外報 HTMT。</p>
+
+<h3>三、實跑對照：HolzingerSwineford1939 三因子 CFA（N = 301）<span class="en">Dual-Software CFA Benchmark</span></h3>
+<div class="impl-box">
+  <div class="impl-head">
+    <b>實作：lavaan、measureQ 1.6.1 與 Mplus 8.3 實跑對照</b>
+    <div class="seg">
+      <button type="button" class="on" data-tab="mq">R · measureQ</button>
+      <button type="button" data-tab="lav">R · lavaan</button>
+      <button type="button" data-tab="mp">Mplus</button>
+      <button type="button" data-tab="cmp">兩軟體結果對照</button>
+    </div>
+  </div>
+  <div class="impl-body">
+    <div data-pane="mq">
+      <div class="code-head"><span>R · measureQ 一站式檢驗（實跑輸出）</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>library(lavaan); library(measureQ)
+m &lt;- 'visual  =~ x1 + x2 + x3
+      textual =~ x4 + x5 + x6
+      speed   =~ x7 + x8 + x9'
+set.seed(2026)
+measureQ(m, HolzingerSwineford1939, b.no = 2000)
+# 若資料具巢狀結構，加參數 cluster = "leader"
+# 若含二階因素（如 Engage =~ Vigor + Dedi + Absorp），直接寫在 model 中即可自動算 ω_H</code></pre>
+<pre class="out"><code>Table 1. Standardized Factor Loadings (c = 顯著低於 .70)
+  visual  =~ x1: 0.772 | x2: 0.424 c | x3: 0.581 c
+  textual =~ x4: 0.852 | x5: 0.855   | x6: 0.838
+  speed   =~ x7: 0.570 c | x8: 0.723 | x9: 0.665
+
+Table 2. AVE / Construct Reliability (對角線) / Latent Correlations
+  visual : AVE = 0.371#  | (0.626)A
+  textual: AVE = 0.720   |  0.459     (0.885)
+  speed  : AVE = 0.430#  |  0.471      0.283    (0.691)B</code></pre>
+    </div>
+    <div data-pane="lav" hidden>
+      <div class="code-head"><span>R · lavaan + semTools 手動四步驟</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>library(lavaan); library(semTools)
+fit &lt;- cfa(m, data = HolzingerSwineford1939, estimator = "MLR")
+fitMeasures(fit, c("chisq", "df", "cfi", "tli", "rmsea", "srmr"))  # ① 適配
+compRelSEM(fit)                                                     # ② CR
+standardizedSolution(fit)[1:9, ]; AVE(fit)                          # ③ 負荷與 AVE
+lavInspect(fit, "cor.lv"); htmt(m, HolzingerSwineford1939)          # ④ 區辨</code></pre>
+    </div>
+    <div data-pane="mp" hidden>
+      <div class="code-head"><span>Mplus · CFA 與強制相關 = 1 區辨效度檢定</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>TITLE:    HS1939 Three-factor CFA;
+DATA:     FILE = hs.dat;
+VARIABLE: NAMES = x1-x9;
+ANALYSIS: ESTIMATOR = ML;
+MODEL:    visual  BY x1-x3;
+          textual BY x4-x6;
+          speed   BY x7-x9;
+OUTPUT:   SAMPSTAT STDYX MODINDICES(10);
+
+! 區辨效度檢定（把兩構念相關固定為 1 再比較 Δχ²）：
+! MODEL: visual BY x1* x2 x3; textual BY x4* x5 x6;
+!        visual@1 textual@1; visual WITH textual@1;</code></pre>
+    </div>
+    <div data-pane="cmp" hidden>
+      <div class="table-wrap"><table>
+        <thead><tr><th>指標</th><th>R <code>lavaan 0.7-3</code></th><th>Mplus 8.3</th><th>差異說明</th></tr></thead>
+        <tbody>
+          <tr><td>χ²(df)</td><td class="num">85.306 (24)</td><td class="num">85.306 (24)</td><td>完全一致</td></tr>
+          <tr><td>CFI / TLI</td><td class="num">.931 / .896</td><td class="num">.931 / .896</td><td>完全一致</td></tr>
+          <tr><td>RMSEA [90% CI]</td><td class="num">.092 [.071, .114]</td><td class="num">.092 [.071, .114]</td><td>完全一致（未過 &lt;.08）</td></tr>
+          <tr><td>SRMR</td><td class="num">.065</td><td class="num">.060</td><td>lavaan 採 Bentler 公式，Mplus 採自定義公式</td></tr>
+          <tr><td>標準化負荷 x1 / x2 / x3</td><td class="num">.772 / .424 / .581</td><td class="num">.772 / .424 / .581</td><td>完全一致；僅標準化 SE 推導微差</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<div class="trap-box">
+  <h4>實務處理：若 AVE 未過 .50 或二階結構失敗怎麼辦？</h4>
+  <ul>
+    <li><strong>刪題原則（Gordon Day 5 上午）：</strong>僅當有理論或語意瑕疵且負荷極低時刪題；正文報告精簡量表結果，但<strong>務必於附錄或註腳報告完整題項版本</strong>，證明實質假設結論不變！</li>
+    <li><strong>二階因素檢核：</strong>若二階因素之 AVE &lt; .50（或 ω<sub>H</sub> 不足），代表各子維度聚合力不足，應放棄二階模型，改以一階各維度分別放入結構模型。</li>
+  </ul>
+</div>
+
+<div class="instructor-box">
+  <h4>🎓 授課備課提示：教會學生辨識「假裝沒事的 CFA 報表」</h4>
+  <ul>
+    <li>拿 <code>HolzingerSwineford1939</code> 經典資料做課堂案例非常精彩：很多學生看到 CFI = .931、SRMR = .065 就喊過關，但一跑 <code>measureQ</code> 立刻露出原形——RMSEA = .092 未過、visual 的 CR = .626(A) 且 AVE = .371(#)！</li>
+  </ul>
+</div>
+`
+  },
+  {
+    id: "c08",
+    num: "08",
+    level: "l2",
+    levelLabel: "中階",
+    group: "中階 · SEM 核心與中介調節",
+    title: "中介效果：檢定乘積 a × b、Bootstrap 與 MCCIMM",
+    en: "Mediation Analysis: Indirect Effect Product, Bootstrapping & Monte Carlo CI",
+    source: "依據：熊欣華 單元 03、第二次小考 Q2 & Q10；Gordon SEM Day 3 下午、Day 5 上午；Baron & Kenny (1986)；Aguinis et al. (2017)；劉東等 (2025) Ch16",
+    papers: ["baron1986", "aguinis2017", "cheung2017"],
+    body: `
+<div class="key-box">
+  <h4>本章要能說明的事</h4>
+  <ul>
+    <li>中介效果（Mediation）檢驗的是<strong>間接效果乘積 <code>a × b</code></strong>。即使 a 與 b 各自服從常態分配，其<strong>乘積的抽樣分配是偏斜、非常態的（non-normal / skewed）</strong>！</li>
+    <li>因此 <strong>Sobel test（假設常態）與一般 t 檢定都不準確</strong>；現代主流採用<strong>偏誤校正拔靴法（Bias-Corrected Bootstrap，5,000 次重抽）</strong>或<strong>蒙地卡羅信賴區間（Monte Carlo CI / MCCIMM）</strong>，以 <strong>95% CI 是否包含 0</strong> 判斷顯著性。</li>
+    <li><button class="cite-link" data-paper="baron1986">Baron &amp; Kenny (1986)</button> 因果步驟法已過時：現代觀點<strong>不要求先有顯著的總效果 c（X → Y）</strong>（可能存在正負抵銷的抑制效應），且它未直接估計與檢定 <code>a × b</code>。</li>
+    <li><strong>模型中務必保留直接效果 <code>c'</code>（X → Y）</strong>，否則未解釋的直接路徑會灌水進間接效果！</li>
+  </ul>
+</div>
+
+<svg class="pd" viewBox="0 0 540 165" role="img" aria-label="中介模型路徑圖">
+  <defs><marker id="ah-med" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink)"/></marker></defs>
+  <rect class="lat" x="20" y="105" width="90" height="42" rx="8"/><text class="lbl" x="65" y="131" text-anchor="middle">X（自變數）</text>
+  <rect class="lat" x="225" y="12" width="90" height="42" rx="8"/><text class="lbl" x="270" y="38" text-anchor="middle">M（中介）</text>
+  <rect class="lat" x="430" y="105" width="90" height="42" rx="8"/><text class="lbl" x="475" y="131" text-anchor="middle">Y（依變數）</text>
+  <line class="arrow" x1="110" y1="110" x2="223" y2="48" marker-end="url(#ah-med)"/><text class="coef" x="150" y="68">a</text>
+  <line class="arrow" x1="315" y1="48" x2="428" y2="110" marker-end="url(#ah-med)"/><text class="coef" x="385" y="68">b</text>
+  <line class="arrow" x1="110" y1="126" x2="428" y2="126" marker-end="url(#ah-med)"/><text class="coef" x="270" y="148" text-anchor="middle">c′（直接效果，務必估計！）</text>
+</svg>
+<div class="formula">間接效果（Indirect Effect）= a · b　　總效果（Total Effect）c = c′ + a · b</div>
+
+<h3>一、互動實驗室：親眼見證 a × b 偏斜分配與 Bootstrap vs. Sobel 差異<span class="en">Live Bootstrap Simulator</span></h3>
+<div data-lab="lab-boot"></div>
+
+<h3>二、三種估計途徑實跑對照（lavaan vs. Mplus vs. mccimm）<span class="en">Bootstrap vs. Monte Carlo Benchmark</span></h3>
+<p>Gordon 的決策優先順序（Day 5 下午）：① 能跑就用<strong>完整潛在變數 SEM + Bootstrap（ML）</strong>；② 模型大跑太慢、或使用 MLR / 多層次資料（不能做一般 bootstrap）→ 改用 <strong>Monte Carlo 模擬（<code>mccimm</code>，500 萬次只要 1–2 秒）</strong>；③ 潛在模型無法收斂時才使用 <strong>RCS（信度校正單一指標）</strong>。</p>
+<div class="impl-box">
+  <div class="impl-head">
+    <b>實作：同一份資料（N = 300），三套方法實跑結果比較</b>
+    <div class="seg">
+      <button type="button" class="on" data-tab="lav">R · lavaan Bootstrap</button>
+      <button type="button" data-tab="mc">R · mccimm (Monte Carlo)</button>
+      <button type="button" data-tab="mp">Mplus Bootstrap</button>
+      <button type="button" data-tab="cmp">數字對照表</button>
+    </div>
+  </div>
+  <div class="impl-body">
+    <div data-pane="lav">
+      <div class="code-head"><span>R · lavaan 偏誤校正拔靴法（5,000 次）</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>library(lavaan)
+mm &lt;- 'M ~ a*X
+       Y ~ b*M + c*X
+       ind := a*b
+       tot := c + a*b'
+set.seed(2026)
+fm &lt;- sem(mm, data = dm, se = "bootstrap", bootstrap = 5000,
+          parallel = "snow", ncpus = max(1L, parallel::detectCores() - 1L))
+parameterEstimates(fm, boot.ci.type = "bca.simple", standardized = TRUE)</code></pre>
+    </div>
+    <div data-pane="mc" hidden>
+      <div class="code-head"><span>R · mccimm 蒙地卡羅信賴區間（免重抽、支援 MLR 與多層次）</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>library(lavaan); library(mccimm)
+fs &lt;- sem('M ~ a*X
+          Y ~ b*M + c*X', data = dm, estimator = "MLR")
+mc &lt;- mccimm_lavaan(fs, a1 = "a", a2 = "b")
+# 印出 500 萬次模擬之 Percentile 與 Bias-Corrected CI（論文報告 Bias-Corrected）</code></pre>
+    </div>
+    <div data-pane="mp" hidden>
+      <div class="code-head"><span>Mplus · 單層路徑中介（含平行/序列中介與差異檢定）</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>TITLE:    Single-level mediation with BC Bootstrap;
+DATA:     FILE = med.dat;
+VARIABLE: NAMES = X M Y;
+          USEVARIABLES = X M Y;
+ANALYSIS: ESTIMATOR = ML;
+          BOOTSTRAP = 5000;
+MODEL:    M ON X (a);
+          Y ON M (b) X (c);
+MODEL CONSTRAINT:
+          NEW(ind tot);
+          ind = a*b;
+          tot = c + a*b;
+OUTPUT:   SAMPSTAT STDYX CINTERVAL(BCBOOTSTRAP);</code></pre>
+    </div>
+    <div data-pane="cmp" hidden>
+      <div class="table-wrap"><table>
+        <thead><tr><th>估計方法（實跑：a = 0.553, b = 0.451, a×b = 0.250）</th><th>軟體</th><th>次數</th><th>95% CI</th></tr></thead>
+        <tbody>
+          <tr><td>Bias-Corrected Bootstrap</td><td>R <code>lavaan</code> (<code>bca.simple</code>)</td><td class="num">5,000</td><td class="num">[0.179, 0.336]</td></tr>
+          <tr><td>Bias-Corrected Bootstrap</td><td>Mplus (<code>BCBOOTSTRAP</code>)</td><td class="num">5,000</td><td class="num">[0.175, 0.334]</td></tr>
+          <tr><td>Bias-Corrected Monte Carlo</td><td>R <code>mccimm</code></td><td class="num">5,000,000</td><td class="num">[0.178, 0.336]</td></tr>
+          <tr><td>Sobel（不建議）</td><td>Delta method</td><td class="num">—</td><td class="num">z = 6.06（假設對稱）</td></tr>
+        </tbody>
+      </table></div>
+      <p class="fb">觀察不對稱性：點估計 0.250 距下限 0.071、距上限 0.086，正是乘積右偏的具體證據。</p>
+    </div>
+  </div>
+</div>
+
+<div class="trap-box">
+  <h4>中介假設撰寫與分析地雷</h4>
+  <ul>
+    <li><strong>不要把「完全中介（full mediation）」或「部分中介（partial mediation）」寫進研究假設！</strong>（<button class="cite-link" data-paper="aguinis2017">Aguinis et al., 2017</button> &amp; Gordon 課堂）：因為直接效果 c′ 是否顯著高度取決於樣本數（檢定力），宣稱「完全中介」往往只是樣本不夠大。只假設「M 中介 X 對 Y 的關係」，完全或部分僅在 Discussion 補充探討。</li>
+    <li><strong>平行中介（Parallel Mediation）一定要設中介殘差共變（<code>M1 ~~ M2</code>）</strong>，並可用 <code>diff := ind1 - ind2</code> 檢驗兩條間接路徑的強度差異。</li>
+  </ul>
+</div>
+
+<div class="instructor-box">
+  <h4>🎓 授課備課提示：如何解釋「沒有總效果 c，為何還是可以有中介？」</h4>
+  <ul>
+    <li>舉「<strong>競爭型中介 / 抑制效果（inconsistent / competitive mediation）</strong>」的職場案例：例如「工作自主性（X）」透過「心理賦權（M1）」<em>正向</em>提升績效（+0.30），卻同時透過「角色模糊（M2）」<em>負向</em>降低績效（−0.28），兩相抵銷讓總效果 c ≈ 0.02 不顯著！若死守 Baron &amp; Kenny 第一步，就會錯過最重要的理論機制。</li>
+  </ul>
+</div>
+`
+  },
+  {
+    id: "c09",
+    num: "09",
+    level: "l2",
+    levelLabel: "中階",
+    group: "中階 · SEM 核心與中介調節",
+    title: "調節效果：中心化、Simple Slopes、JN、LMS、QML 與 SAM",
+    en: "Moderation: Centering, Simple Slopes, Johnson-Neyman, Gardner Taxonomy, LMS, QML & SAM",
+    source: "依據：熊欣華 單元 04、第二次小考 Q1/Q4/Q5/Q6/Q8；Gordon 先修《調節效果最佳實務》與 D2；2026/12 Workshop 2（QML 與 lavaan SAM）；Cheung et al. (2021)；Slupphaug et al. (2024)；Gardner et al. (2017)；Dawson (2014)；Carden et al. (2017)",
+    papers: ["cheung2021", "slupphaug2024", "gardner2017", "dawson2014", "carden2017", "aiken1991"],
+    body: `
+<div class="key-box">
+  <h4>本章要能說明的事</h4>
+  <ul>
+    <li>調節多元迴歸（MMR）：<code>Y = β₀ + β₁X + β₂W + β₃(X·W) + e</code>；調節是否存在看 <strong>β₃</strong>，效果量看 <strong>ΔR²</strong>（或 f²）。</li>
+    <li><strong>平均數中心化（Mean-centering）</strong>降低非本質共線性、讓主效果 β₁ 成為「W 在平均數時 X 的斜率」，但<strong>完全不改變 β₃ 的估計值、標準誤與顯著性</strong>（第二次小考 Q1）。</li>
+    <li><strong>Simple Slope</strong> = <code>β₁ + β₃·W</code>，其標準誤須由係數變異—共變數矩陣計算（<code>Var(b₁) + 2W·Cov(b₁,b₃) + W²·Var(b₃)</code>）；<strong>Johnson-Neyman（JN）技術</strong>標示出整個 W 範圍內斜率顯著與否的精確轉折點（<button class="cite-link" data-paper="carden2017">Carden et al., 2017</button>）。</li>
+    <li><strong>型態分類（<button class="cite-link" data-paper="gardner2017">Gardner et al., 2017</button>）：</strong>β₁ 與 β₃ 同號＝<strong>強化（strengthening / enhancing）</strong>；異號＝<strong>削弱（weakening / buffering）</strong>或<strong>反轉（reversing / antagonistic）</strong>。</li>
+    <li><strong>潛在變數調節前沿（2026/12 最新）：</strong>傳統 MMR/PROCESS 因乘積項信度崩跌而嚴重低估交互效果；現代最佳實務為 <strong>LMS（Latent Moderated Structural Equations）</strong>（<button class="cite-link" data-paper="cheung2021">Cheung et al., 2021</button>）、<code>modsem</code> 套件之 <strong>QML（Quasi-Maximum Likelihood）</strong>（<button class="cite-link" data-paper="slupphaug2024">Slupphaug et al., 2024</button>）以及 <code>lavaan</code> 最新之 <strong>SAM（Structural After Measurement）</strong>估計法！</li>
+  </ul>
+</div>
+
+<h3>一、平均數中心化前後實跑對照與 Johnson-Neyman 動態繪圖<span class="en">Centering &amp; Johnson-Neyman Lab</span></h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>參數（模擬資料 N = 300）</th><th>原始分數 b (SE)</th><th>中心化後 b (SE)</th><th>判讀</th></tr></thead>
+  <tbody>
+    <tr><td>截距 β₀</td><td class="num">2.727 (0.783)</td><td class="num">2.599 (0.055)</td><td>變為 X、W 皆於平均時之 Y</td></tr>
+    <tr><td>X（β₁）</td><td class="num">−0.170 (0.217), p = .435</td><td class="num">0.405 (0.071), p &lt; .001</td><td>原始版在 W=0 無實質意義；中心化後代表 W=平均時之效果</td></tr>
+    <tr><td>W（β₂）</td><td class="num">−0.524 (0.238), p = .028</td><td class="num">0.159 (0.055), p = .004</td><td>中心化後代表 X=平均時之效果</td></tr>
+    <tr><td><strong>X × W（β₃）</strong></td><td class="num"><strong>0.192 (0.064), p = .003</strong></td><td class="num"><strong>0.192 (0.064), p = .003</strong></td><td class="pass">完全不變！ΔR² = .025</td></tr>
+    <tr><td>共線性 r(X, XW)</td><td class="num">.651</td><td class="num">.195</td><td>顯著下降</td></tr>
+  </tbody>
+</table></div>
+
+<div data-lab="lab-mod"></div>
+
+<h3>二、調節效果 vs. 互動效果與 <button class="cite-link" data-paper="gardner2017">Gardner et al. (2017)</button> 理論分類<span class="en">Moderation vs. Interaction Taxonomy</span></h3>
+<ul>
+  <li><strong>統計無法決定誰是 X、誰是 W：</strong>在數學式裡 X 與 W 完全對稱，是<strong>理論</strong>決定誰是自變數、誰是調節變數。</li>
+  <li><strong>Gordon 先修課提醒（調節 vs. 互動）：</strong>若兩變數在理論地位平等（如「員工特質 × 環境要求」），稱<strong>互動效果（interactive effect）</strong>；操作詮釋技巧是先調整編碼讓 b₁、b₂ 同方向，再區分<strong>強化（synergistic / enhancing）</strong>、<strong>緩衝/替代（buffering / substitute）</strong>或<strong>拮抗/反轉（antagonistic）</strong>。</li>
+  <li><strong>曲線關係（Quadratic Effects）警惕：</strong><button class="cite-link" data-paper="gardner2017">Gardner et al. (2017)</button> 強調，若 X 與 W 相關且存在未放入的曲線項（X² 或 W²），交互作用項 XW 可能是<strong>虛假交互作用（spurious interaction）</strong>！高階期刊常要求做穩健性檢查（同時納入 X²、W²）。</li>
+</ul>
+
+<h3>三、潛在交互作用估計法全覽：PI、LMS、RCS-LMS、QML 與 SAM（含 2026/12 最新）<span class="en">Latent Interaction Estimators</span></h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>估計法</th><th>工具</th><th>原理與優缺點</th><th>適用情境</th></tr></thead>
+  <tbody>
+    <tr><td><strong>MMR / PROCESS</strong></td><td>SPSS / R <code>lm</code></td><td>用加總分數相乘；忽略測量誤差（XZ 信度崩跌），係數嚴重低估</td><td>僅用於單題客觀變數或初步探索</td></tr>
+    <tr><td><strong>乘積指標法（PI / Double-Centering, DCA）</strong></td><td>R <code>modsem(method="dblcent")</code></td><td>以題項雙重中心化後兩兩相乘建構交互指標；有整體適配指標，但題數多時極龐雜</td><td>題數少、希望獲得傳統適配指標時</td></tr>
+    <tr><td><strong>LMS（Latent Moderated Structural Equations）</strong></td><td>Mplus <code>XWITH</code> / R <code>modsem(method="lms")</code></td><td><button class="cite-link" data-paper="cheung2021">Cheung et al. (2021)</button> 黃金標準：數值積分直接估計潛在交互，點估計與 CI 最準；無直接 CFI/RMSEA，須依四步驟比較 H0 與 H1（loglikelihood LRT）</td><td>單一或少數潛在交互作用模型（200+ 樣本）</td></tr>
+    <tr><td><strong>RCS-LMS</strong>（信度校正單一指標 LMS）</td><td>Mplus / R <code>modsem(rcs = TRUE)</code></td><td>以量表平均為單一指標，固定殘差變異 = <code>var × (1 − CR)</code>；精度幾乎等同完整 LMS，運算快上百倍</td><td>複雜模型、多組交互或三向交互作用</td></tr>
+    <tr><td><strong>QML（Quasi-Maximum Likelihood）</strong> 🆕</td><td>R <code>modsem(method="qml")</code></td><td><strong>2026/12 Workshop 2 重點！</strong><button class="cite-link" data-paper="slupphaug2024">Slupphaug et al. (2024)</button>：無需高維數值積分，速度遠快於 LMS，對複雜潛在交互與二次項收斂極佳且精度媲美 LMS</td><td>多個潛在交互作用、多維度高複雜度模型</td></tr>
+    <tr><td><strong>SAM（Structural After Measurement）</strong> 🆕</td><td>R <code>lavaan::sam()</code> / <code>modsem(method="sam")</code></td><td><strong>2026/12 Workshop 2 重點！</strong>由 lavaan 作者 Yves Rosseel 開發之兩階段估計法：先估測量模型固定品質，再估結構與潛在交互模型；對樣本較小或局部誤設具極佳穩健性（避免結構誤設污染測量模型）</td><td>樣本數中等、模型較複雜、防止誤設擴散</td></tr>
+  </tbody>
+</table></div>
+
+<h4><button class="cite-link" data-paper="cheung2021">Cheung et al. (2021)</button> 潛在調節四步驟標準流程</h4>
+<ol class="steps-list">
+  <li><div><strong>Model 1（測量模型）：</strong>先跑 CFA / <code>measureQ</code> 確認適配、CR、AVE 與區辨效度。</div></li>
+  <li><div><strong>Model 2（無交互作用之線性 SEM, H0）：</strong>報告整體結構適配指標（CFI, RMSEA, SRMR）與基準 R²。</div></li>
+  <li><div><strong>Model 3（加入潛在交互作用, H1）：</strong>以 LMS / QML / SAM 估計，執行 <strong>Log-likelihood 差異檢定（D = −2(LL₀ − LL₁)，用 MLR 時須經 scaling factor 校正）</strong>並報告 ΔR²。</div></li>
+  <li><div><strong>Model 4（詮釋與視覺化）：</strong>以<strong>未標準化係數</strong>繪製交互作用圖（−1 SD / +1 SD）、計算 Simple Slopes 與 Johnson-Neyman 區間。</div></li>
+</ol>
+
+<div class="impl-box">
+  <div class="impl-head">
+    <b>實作：LMS、QML、SAM 與 Mplus XWITH 語法對照</b>
+    <div class="seg">
+      <button type="button" class="on" data-tab="modsem">R · modsem (LMS / QML / RCS)</button>
+      <button type="button" data-tab="sam">R · lavaan SAM (2026/12)</button>
+      <button type="button" data-tab="mplus">Mplus · XWITH</button>
+      <button type="button" data-tab="bench">實跑三法比較</button>
+    </div>
+  </div>
+  <div class="impl-body">
+    <div data-pane="modsem">
+      <div class="code-head"><span>R · modsem 1.0.24（LMS / QML / RCS-LMS 與繪圖）</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>library(modsem)
+mi &lt;- '
+  X =~ x1 + x2 + x3
+  Z =~ z1 + z2 + z3
+  Y =~ y1 + y2 + y3
+  Y ~ X + Z + X:Z           # 冒號 : 直接宣告潛在交互作用
+'
+# 1. 標準 LMS 估計法（Cheung et al., 2021）
+est_lms &lt;- modsem(mi, data = oneInt, method = "lms")
+summary(est_lms)            # 自動附帶 H0 適配、LRT 與 ΔR²
+
+# 2. QML 估計法（2026/12 Workshop 2 新增：速度快、複雜模型更穩）
+est_qml &lt;- modsem(mi, data = oneInt, method = "qml")
+summary(est_qml)
+
+# 3. RCS-LMS（信度校正單一指標）
+est_rcs &lt;- modsem(mi, data = oneInt, method = "lms", rcs = TRUE)
+
+# 4. 簡單斜率與 Johnson-Neyman 圖
+simple_slopes(x = "X", z = "Z", y = "Y", model = est_lms, vals_z = c(-1, 0, 1))
+plot_interaction(x = "X", z = "Z", y = "Y", model = est_lms, vals_z = c(-1, 1))
+plot_jn(x = "X", z = "Z", y = "Y", model = est_lms)</code></pre>
+    </div>
+    <div data-pane="sam" hidden>
+      <div class="code-head"><span>R · lavaan SAM（Structural After Measurement，2026/12 Workshop 2）</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>library(lavaan); library(modsem)
+# 方式 A：透過 modsem 呼叫 SAM 處理潛在交互作用
+est_sam &lt;- modsem(mi, data = oneInt, method = "sam")
+summary(est_sam)
+
+# 方式 B：lavaan 原生兩階段 SAM（無交互作用之標準結構模型）
+fit_sam &lt;- lavaan::sam(
+  model = 'X =~ x1 + x2 + x3; Z =~ z1 + z2 + z3; Y =~ y1 + y2 + y3; Y ~ X + Z',
+  data = oneInt,
+  sam.method = "local"     # local SAM：以第一階段測量參數計算第二階段結構關係
+)
+summary(fit_sam)</code></pre>
+    </div>
+    <div data-pane="mplus" hidden>
+      <div class="code-head"><span>Mplus · 潛在調節結構方程（LMS / XWITH）</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>TITLE:    Latent Moderated Structural Equations (LMS);
+DATA:     FILE = data.dat;
+VARIABLE: NAMES = x1-x3 z1-z3 y1-y3;
+          USEVARIABLES = x1-x3 z1-z3 y1-y3;
+ANALYSIS: TYPE = RANDOM;
+          ALGORITHM = INTEGRATION;
+          ESTIMATOR = MLR;
+          PROCESSORS = 8;
+MODEL:    X BY x1-x3;
+          Z BY z1-z3;
+          Y BY y1-y3;
+          XZ | X XWITH Z;          ! ★ 建立潛在交互作用項
+          Y ON X Z XZ;
+OUTPUT:   TECH1 TECH8 STDYX;</code></pre>
+    </div>
+    <div data-pane="bench" hidden>
+      <div class="table-wrap"><table>
+        <thead><tr><th>參數（<code>oneInt</code>, N = 2,000 實跑）</th><th>LMS</th><th>RCS-LMS</th><th>Double-Centering (PI)</th></tr></thead>
+        <tbody>
+          <tr><td>X → Y</td><td class="num">0.673 (0.031)</td><td class="num">0.674 (0.030)</td><td class="num">0.675 (0.027)</td></tr>
+          <tr><td>Z → Y</td><td class="num">0.569 (0.030)</td><td class="num">0.571 (0.030)</td><td class="num">0.561 (0.026)</td></tr>
+          <tr><td><strong>X × Z → Y</strong></td><td class="num"><strong>0.718 (0.028)</strong></td><td class="num"><strong>0.720 (0.027)</strong></td><td class="num"><strong>0.702 (0.027)</strong></td></tr>
+          <tr><td>R²（H0 → H1）</td><td class="num">.395 → .599 (ΔR²=.204)</td><td class="num">.396 → .600</td><td class="num">—</td></tr>
+        </tbody>
+      </table></div>
+      <p class="fb">可見 RCS-LMS 幾乎完全重現完整 LMS 估計值，同時大幅降低運算負擔。</p>
+    </div>
+  </div>
+</div>
+
+<div class="instructor-box">
+  <h4>🎓 授課備課提示：學生最常寫反的調節方向</h4>
+  <ul>
+    <li>熊老師第二次小考 Q6 經典考題：「<strong>β₁ = −0.40 (p &lt; .01)，β₃ = −0.25 (p &lt; .05)</strong>」，很多學生看到負號就直覺選「削弱」！教學生永遠用「<strong>同號強化（more positive / more negative）、異號削弱（closer to zero）</strong>」來檢查。</li>
+  </ul>
+</div>
+`
+  },
+  {
+    id: "c10",
+    num: "10",
+    level: "l2",
+    levelLabel: "中階",
+    group: "中階 · SEM 核心與中介調節",
+    title: "調節式中介（Model 7 / 14）、三向交互與 RCS-LMS / momo",
+    en: "Moderated Mediation, Three-Way Interactions, RCS-LMS & Monte Carlo CI (mccimm / momo)",
+    source: "依據：熊欣華 單元 05、《調節式中介效果推導公式》、第二次小考 Q3/Q7/Q9；Gordon D2 下午、《Three-Way Interactions》；2026/12 Workshop 2（momo 套件）；Cheung & Lau (2017)；Du et al. (2018)；Wayne et al. (2017)",
+    papers: ["cheung2017", "du2018", "wayne2017", "hamstra2024", "aryee2023"],
+    body: `
+<div class="key-box">
+  <h4>本章要能說明的事</h4>
+  <ul>
+    <li><strong>調節式中介（Moderated Mediation）</strong>探討「心理運作歷程（中介效果）的邊界條件」：間接效果大小會隨調節變數 W 而改變（即<strong>條件間接效果 Conditional Indirect Effect</strong>）。分析邏輯：先確認中介存在，再檢驗該中介是否被調節。</li>
+    <li><strong>PROCESS Model 7（第一階段調節，W 調 a 路徑）：</strong>條件間接效果 = <code>(a₁ + a₃W)·b</code>；<strong>IMM = a₃ × b</strong>。</li>
+    <li><strong>PROCESS Model 14（第二階段調節，W 調 b 路徑）：</strong>條件間接效果 = <code>a·(b₁ + b₃W)</code>；<strong>IMM = a × b₃</strong>。</li>
+    <li>判斷調節式中介成立的黃金指標為 <strong>IMM（Index of Moderated Mediation）之 95% Bias-Corrected CI 不含 0</strong>（不要只看高組顯著、低組不顯著就宣稱兩組有顯著差異！）。</li>
+    <li><strong>三向交互作用（Three-Way Interaction, X × Z × W）：</strong>四條斜率線（HH, HL, LH, LL），焦點在於「斜率差異的差異」；潛在三向交互因積分維度過高，應使用 <strong>RCS-LMS（<code>modsem</code>）＋ <code>mccimm</code> / <code>momo</code></strong>。</li>
+  </ul>
+</div>
+
+<h3>一、條件間接效果推導與動態互動器（Model 7 vs. Model 14）<span class="en">Conditional Indirect Effect &amp; IMM Lab</span></h3>
+<div class="formula">Model 7（第一階段）：M = a₀ + a₁X + a₂W + a₃XW，Y = b₀ + bM + c′X　⇒　ω(W) = (a₁ + a₃W)b = a₁b + (a₃b)W，IMM = a₃b<br>Model 14（第二階段）：M = a₀ + aX，Y = b₀ + b₁M + b₂W + b₃MW + c′X　⇒　ω(W) = a(b₁ + b₃W) = ab₁ + (ab₃)W，IMM = ab₃</div>
+<div data-lab="lab-cind"></div>
+
+<h3>二、Model 7 雙軟體實跑對照（lavaan vs. Mplus vs. SPSS PROCESS）<span class="en">Moderated Mediation Benchmark</span></h3>
+<div class="impl-box">
+  <div class="impl-head">
+    <b>實作：Model 7 條件間接效果與 IMM（N = 400，5,000 次 BC Bootstrap）</b>
+    <div class="seg">
+      <button type="button" class="on" data-tab="lav">R · lavaan</button>
+      <button type="button" data-tab="mp">Mplus（期末考必考）</button>
+      <button type="button" data-tab="mc">R · modsem + mccimm / momo</button>
+      <button type="button" data-tab="cmp">實跑結果對照</button>
+    </div>
+  </div>
+  <div class="impl-body">
+    <div data-pane="lav">
+      <div class="code-head"><span>R · lavaan Model 7（5,000 次 BC Bootstrap）</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>m7 &lt;- '
+  M ~ a1*X + a2*W + a3*XW
+  Y ~ b*M + c*X
+  W ~~ vW*W                         # 抓出 W 的變異數估計值
+  imm      := a3*b
+  ind_low  := (a1 - a3*sqrt(vW))*b  # W = -1 SD
+  ind_mean := a1*b                  # W = 平均
+  ind_high := (a1 + a3*sqrt(vW))*b  # W = +1 SD
+  diff_hl  := ind_high - ind_low
+'
+f7 &lt;- sem(m7, data = d7, se = "bootstrap", bootstrap = 5000)
+parameterEstimates(f7, boot.ci.type = "bca.simple")</code></pre>
+    </div>
+    <div data-pane="mp" hidden>
+      <div class="code-head"><span>Mplus · Model 7 完整範本（熊欣華期末考模板 2）</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>TITLE:    Single-level moderated mediation (Model 7);
+DATA:     FILE = m7.dat;
+VARIABLE: NAMES = X W M Y;
+          USEVARIABLES = X W M Y XW;
+DEFINE:   CENTER X W (GRANDMEAN);
+          XW = X*W;
+ANALYSIS: ESTIMATOR = ML;
+          BOOTSTRAP = 5000;
+MODEL:    M ON X (a1) W (a2) XW (a3);
+          Y ON M (b) X (c);
+          W (vW);
+          X WITH W XW; W WITH XW;   ! 避免外生變異宣稱造成模型失配
+MODEL CONSTRAINT:
+          NEW(sdW slope_H slope_L ind_H ind_L diff IMM);
+          sdW     = SQRT(vW);
+          slope_H = a1 + a3*sdW;
+          slope_L = a1 - a3*sdW;
+          ind_H   = (a1 + a3*sdW)*b;
+          ind_L   = (a1 - a3*sdW)*b;
+          diff    = ind_H - ind_L;
+          IMM     = a3*b;           ! ★ Index of Moderated Mediation
+OUTPUT:   CINTERVAL(BCBOOTSTRAP);</code></pre>
+    </div>
+    <div data-pane="mc" hidden>
+      <div class="code-head"><span>R · 潛在變數調節式中介（modsem + mccimm / momo）</span><button type="button" class="copy-btn">複製</button></div>
+<pre><code>library(modsem); library(mccimm); library(ggplot2)
+# 1. 先以 modsem 估計含潛在交互作用之結構模型（LMS / QML / RCS）
+est &lt;- modsem(model_syntax, data = Data, method = "lms") # 或 method = "qml", rcs = TRUE
+
+# 2. 使用 mccimm 進行 500 萬次 Monte Carlo 模擬計算 IMM、條件間接效果與 JN 圖
+mc_res &lt;- mccimm_modsem(est, a1 = "a1", a2 = "a2", z1 = "z1", Z = "Autonomy")
+# 若為三向調節中介（加第二調節變數 W 與三向項 zw）：
+# mc_3way &lt;- mccimm_modsem(est3, a1="a1", a2="a2", w1="w1", z1="z1", zw1="zw", Z="Lpvtsgm", W="Lstab_s")
+
+# 3. 2026/12 新增：pak::pak("gche935/momo") 套件整合最新調節與調節中介 Monte Carlo 流程</code></pre>
+    </div>
+    <div data-pane="cmp" hidden>
+      <div class="table-wrap"><table>
+        <thead><tr><th>參數（N = 400 實跑）</th><th>估計值</th><th>R <code>lavaan</code> 95% BC CI</th><th>Mplus 95% BC CI</th></tr></thead>
+        <tbody>
+          <tr><td>a₃（X × W → M）</td><td class="num">0.197</td><td class="num">[0.105, 0.292]</td><td class="num">[0.105, 0.295]</td></tr>
+          <tr><td>b（M → Y）</td><td class="num">0.360</td><td class="num">[0.255, 0.464]</td><td class="num">[0.255, 0.464]</td></tr>
+          <tr><td><strong>IMM = a₃ × b</strong></td><td class="num"><strong>0.071</strong></td><td class="num"><strong>[0.035, 0.116]</strong></td><td class="num"><strong>[0.036, 0.118]</strong></td></tr>
+          <tr><td>條件間接效果（−1 SD）</td><td class="num">0.020</td><td class="num">[−0.034, 0.076]（不顯著）</td><td class="num">[−0.037, 0.076]（不顯著）</td></tr>
+          <tr><td>條件間接效果（+1 SD）</td><td class="num">0.162</td><td class="num">[0.107, 0.234]（顯著）</td><td class="num">[0.109, 0.238]（顯著）</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<h3>三、三向交互作用（Three-Way Interaction）實務精髓<span class="en">Three-Way Interaction Best Practices</span></h3>
+<div class="formula">Y = b₀ + b₁X + b₂Z + b₃W + b₄XZ + b₅XW + b₆ZW + b₇XZW + e</div>
+<ul>
+  <li><strong>階層式建模（Sequential Model Building）：</strong>必須嚴格依序檢驗：① 僅控制變數 → ② 主效果（X, Z, W）→ ③ <strong>全部三個二向交互項（XZ, XW, ZW）</strong> → ④ 三向交互項（XZW）。缺任一低階項皆會扭曲 b₇！</li>
+  <li><strong>繪圖與兩兩斜率比較（Dawson &amp; Richter, 2006）：</strong>產生四條線——<code>(1) Hi-Z, Hi-W</code>、<code>(2) Hi-Z, Lo-W</code>、<code>(3) Lo-Z, Hi-W</code>、<code>(4) Lo-Z, Lo-W</code>。關鍵在於進行 <strong>slope difference test</strong>（比較兩條斜率是否顯著不同）。</li>
+  <li><strong>Z 與 W 對調的詮釋技巧（Gordon 副業與財務不安全感案例）：</strong>若原本把 Z 放橫軸分組不易說故事，嘗試<strong>將 Z 與 W 角色互換</strong>繪圖，理論詮釋常豁然開朗！</li>
+  <li><strong>雙調節變數之調節中介：</strong>此時不存在單一 IMM，應直接報告四種條件（HH, HL, LH, LL）下的條件間接效果及其兩兩差異之 95% Bias-Corrected CI。</li>
+</ul>
+
+<div class="trap-box">
+  <h4>高頻觀念地雷（第二次小考 Q7）</h4>
+  <ul>
+    <li><strong>Moderated Mediation ≠ Mediated Moderation：</strong>Model 7 屬於「調節式中介（調節發生於中介歷程的階段）」；中介式調節是指先有一個顯著的 X×W→Y 交互作用，再尋找解釋「為何該交互作用存在」的中介機制 M。</li>
+    <li><strong>PROCESS 用的是 Bootstrap，不是 Monte Carlo</strong>；<code>mccimm</code> 與 <code>momo</code> 才是 Monte Carlo。</li>
+    <li><strong>報 Bias-Corrected CI，不只報 p 值！</strong>且 <code>mccimm</code> 跑出的預設圖形標籤必須在 <code>ggplot2</code> 中客製化改寫後才能放進投稿稿件。</li>
+  </ul>
+</div>
+`
+  }
+];

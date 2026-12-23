@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="light" data-fs="m" data-instructor="on">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>組織行為量化研究方法｜博士生研讀與授課互動平台</title>
+  <meta name="description" content="整合熊欣華教授《組織行為研究法》與 Gordon W. Cheung 教授《SEM 系列工作坊》的組織行為量化研究方法全攻略：從基礎到進階、R 與 Mplus 雙線實作、文獻導讀與互動模擬。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b365d'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='34'%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div id="read-progress-bar" aria-hidden="true"></div>
+
+  <!-- Top Navigation & Command Bar -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-kicker">OB QUANTITATIVE RESEARCH METHODS · 組織行為博士生研讀 × 未來授課知識庫</div>
+        <h1 class="brand-title">組織行為量化研究方法精髓 <span class="brand-flow">理論 → 構念 → 測量 → 模型 → 推論 → 報告</span></h1>
+      </div>
+      <div class="header-controls">
+        <div class="search-wrap" role="search">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input id="global-search" type="search" placeholder="搜尋章節、專有名詞、文獻或 R / Mplus 語法…" autocomplete="off" />
+          <button id="search-clear" type="button" class="icon-btn" title="清除搜尋" hidden>✕</button>
+        </div>
+        <div class="btn-group" role="group" aria-label="字級調整">
+          <button type="button" class="tool-btn" data-fs="s" title="縮小字體">A-</button>
+          <button type="button" class="tool-btn active" data-fs="m" title="標準字體">A</button>
+          <button type="button" class="tool-btn" data-fs="l" title="放大字體">A+</button>
+        </div>
+        <button type="button" class="tool-btn active" id="instructor-toggle" title="顯示或隱藏「授課備課提示與學生迷思」">🎓 授課提示：開</button>
+        <button type="button" class="tool-btn" id="theme-toggle" title="切換深色 / 淺色模式">🌙 深色</button>
+        <span class="progress-pill" id="header-progress" title="已完成章節進度">已讀 0 / 17</span>
+      </div>
+    </div>
+
+    <!-- Primary View Tabs -->
+    <nav class="main-nav" aria-label="主要模組導覽">
+      <div class="main-nav-inner">
+        <button type="button" class="nav-tab active" data-view="handbook">📖 講義精讀 <span class="tab-count" id="cnt-chapters">17</span></button>
+        <button type="button" class="nav-tab" data-view="qa">🤖 問答導覽助手 <span class="tab-count">Q&amp;A</span></button>
+        <button type="button" class="nav-tab" data-view="labs">🧪 互動實驗室 <span class="tab-count">12</span></button>
+        <button type="button" class="nav-tab" data-view="papers">📚 文獻知識庫 <span class="tab-count" id="cnt-papers">0</span></button>
+        <button type="button" class="nav-tab" data-view="code">💻 R / Mplus 語法庫 <span class="tab-count" id="cnt-code">0</span></button>
+        <button type="button" class="nav-tab" data-view="glossary">🔤 中英詞彙表 <span class="tab-count" id="cnt-glossary">0</span></button>
+        <button type="button" class="nav-tab" data-view="quizzes">📝 測驗與翻卡 <span class="tab-count" id="cnt-quizzes">0</span></button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Global Search Results Drawer -->
+  <div id="search-results-panel" class="search-results-panel" hidden>
+    <div class="search-results-inner">
+      <div class="search-results-head">
+        <span id="search-results-summary">搜尋結果</span>
+        <button type="button" class="tool-btn" id="close-search-panel">關閉 (Esc)</button>
+      </div>
+      <div id="search-results-body" class="search-results-body"></div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="app-shell">
+
+    <!-- VIEW 1: HANDBOOK -->
+    <section id="view-handbook" class="view-panel active" aria-label="講義精讀">
+      <div class="handbook-layout">
+        <aside class="chapter-rail" aria-label="章節目錄">
+          <div class="rail-toolbar">
+            <select id="rail-level-filter" aria-label="依程度篩選章節">
+              <option value="all">全部章節（入門 → 進階）</option>
+              <option value="l0">工具與先修（R / Mplus）</option>
+              <option value="l1">入門：研究邏輯與測量</option>
+              <option value="l2">中階：SEM 與中介調節</option>
+              <option value="l3">進階：跨組・跨時・跨層</option>
+              <option value="bookmarked">⭐ 僅顯示已收藏章節</option>
+            </select>
+          </div>
+          <div id="chapter-rail-list"></div>
+          <div class="rail-footer-card">
+            <div class="rail-footer-title">📌 持續擴充設計</div>
+            <p>所有章節、文獻與語法皆分離存於 <code>data/*.js</code>，未來新課程可直接追加模組，不影響學習進度與收藏紀錄。</p>
+          </div>
+        </aside>
+
+        <main class="handbook-main">
+          <!-- Mobile chapter picker -->
+          <div class="mobile-chapter-bar">
+            <label for="mobile-chapter-select">切換章節：</label>
+            <select id="mobile-chapter-select"></select>
+          </div>
+
+          <article id="chapter-stage" class="chapter-stage"></article>
+
+          <nav class="chapter-pager" aria-label="上下章節切換">
+            <button type="button" class="pager-btn" id="prev-chapter-btn">← 上一章</button>
+            <button type="button" class="pager-btn secondary" id="scroll-top-btn">↑ 回到頂部</button>
+            <button type="button" class="pager-btn primary" id="next-chapter-btn">下一章 →</button>
+          </nav>
+        </main>
+      </div>
+    </section>
+
+    <!-- VIEW 1B: Q&A GUIDED ASSISTANT -->
+    <section id="view-qa" class="view-panel" aria-label="問答導覽助手">
+      <div class="view-intro">
+        <h2>🤖 研究方法問答與智慧導覽助手 <span class="en-sub">Offline Guided Q&amp;A Assistant — Ask Anything About OB Methods, R &amp; Mplus</span></h2>
+        <p>直接用中文或英文自然發問（例如：<em>「何謂 SEM？」、「我要怎麼用 R 做跨層次研究？」、「Mplus 怎麼寫 Model 7？」、「什麼時候用 RI-CLPM？」</em>），系統會即時結合全站講義、語法庫、文獻與詞彙，直接為你解答並一鍵引導至最相關的章節、程式碼、互動實驗室與論文 DOI。</p>
+        <form id="qa-form" class="qa-input-bar">
+          <input id="qa-input" type="text" placeholder="請輸入你的研究方法問題（例如：何謂 SEM？ / 怎麼用 R 做跨層次研究？ / Mplus 的 XWITH 怎麼寫？）…" autocomplete="off" />
+          <button type="submit" class="btn primary">提問與導覽 ↵</button>
+          <button type="button" class="btn" id="qa-clear-btn">清空對話</button>
+        </form>
+        <div class="qa-prompts-label">💡 點擊快速提問範例：</div>
+        <div id="qa-prompt-chips" class="chip-bar"></div>
+      </div>
+      <div id="qa-thread" class="qa-thread"></div>
+    </section>
+
+    <!-- VIEW 2: INTERACTIVE LABS -->
+    <section id="view-labs" class="view-panel" aria-label="互動實驗室">
+      <div class="view-intro">
+        <h2>🧪 量化研究方法互動實驗室 <span class="en-sub">Interactive Methodological Labs &amp; Calculators</span></h2>
+        <p>把抽象的統計公式與方法決策變成「可以親手拉動參數」的動態模型。以下 12 個實驗室既可在此獨立操作（備課演示或論文分析前速查），也已嵌入對應講義章節中。</p>
+        <div class="chip-bar" id="labs-jump-bar"></div>
+      </div>
+      <div id="labs-hub-container" class="labs-hub-grid"></div>
+    </section>
+
+    <!-- VIEW 3: LITERATURE LIBRARY -->
+    <section id="view-papers" class="view-panel" aria-label="文獻知識庫">
+      <div class="view-intro">
+        <h2>📚 課程核心文獻導讀與連結庫 <span class="en-sub">Curated Methodological &amp; Empirical Literature Vault</span></h2>
+        <p>完整收錄熊欣華教授《組織行為研究法》課綱指定文獻、Gordon W. Cheung 教授（2025、2026 年 6 月與 2026 年 12 月 SEM 工作坊）建議讀物與數值範例論文。每篇皆含結構化重點、實務判準與直達 <strong>DOI / Google Scholar</strong> 連結。</p>
+        <div class="filter-bar">
+          <input type="search" id="paper-search" placeholder="篩選作者、年份、期刊、關鍵字或中文重點…" />
+          <select id="paper-topic-filter" aria-label="主題篩選"></select>
+          <select id="paper-source-filter" aria-label="課程來源篩選">
+            <option value="all">全部課程來源</option>
+            <option value="hsiung">熊欣華《組織行為研究法》</option>
+            <option value="gordon">Gordon Cheung SEM 系列</option>
+            <option value="dec2026">2026/12 SEM 工作坊新增</option>
+            <option value="both">兩門課共同核心</option>
+          </select>
+          <select id="paper-type-filter" aria-label="文獻類型篩選">
+            <option value="all">全部類型</option>
+            <option value="method">方法論經典 / 指引</option>
+            <option value="package">統計套件 / 演算法</option>
+            <option value="empirical">實證 / 數值範例論文</option>
+            <option value="book">中文教科書 / 專書章節</option>
+          </select>
+        </div>
+        <div class="filter-meta" id="paper-count-label"></div>
+      </div>
+      <div id="papers-grid" class="papers-grid"></div>
+    </section>
+
+    <!-- VIEW 4: CODE VAULT -->
+    <section id="view-code" class="view-panel" aria-label="R 與 Mplus 語法庫">
+      <div class="view-intro">
+        <h2>💻 R 與 Mplus 雙線實戰語法庫 × Mplus 深度語法解析 <span class="en-sub">Dual-Track Syntax Vault &amp; Line-by-Line Mplus Reference Guide</span></h2>
+        <p>完整彙整熊欣華教授 <strong>Mplus Models 1–11 逐行白話拆解</strong>、核心符號規則與報錯排除，以及 Gordon Cheung 教授最新 R 生態系（<code>lavaan</code>, <code>measureQ</code>, <code>modsem</code> LMS/QML/SAM, <code>MEI</code>, <code>LOOP</code>, <code>mccimm</code>, <code>momo</code>）。</p>
+        <div class="seg-tabs" id="code-subtabs" style="margin-bottom:.75rem">
+          <button type="button" class="seg-btn active" data-ctab="vault">💻 R ↔ Mplus 實戰範本（附逐行解析）</button>
+          <button type="button" class="seg-btn" data-ctab="mplus-guide">📘 Mplus 語法完全解析（符號・Models 1–11・排錯）</button>
+        </div>
+        <div class="filter-bar" id="code-filter-bar">
+          <input type="search" id="code-search" placeholder="搜尋語法關鍵字（如 LMS、QML、SAM、MEI、Model 7、twolevel、ICC）…" />
+          <select id="code-lang-filter" aria-label="語言篩選">
+            <option value="all">R + Mplus 全部</option>
+            <option value="dual">R ↔ Mplus 雙語對照</option>
+            <option value="r">僅 R 套件語法</option>
+            <option value="mplus">僅 Mplus 語法</option>
+          </select>
+          <select id="code-cat-filter" aria-label="分析類別篩選"></select>
+        </div>
+      </div>
+      <div id="code-vault-pane">
+        <div id="syntax-cheatsheet" class="cheatsheet-card"></div>
+        <div id="code-vault-list" class="code-vault-list"></div>
+      </div>
+      <div id="mplus-guide-pane" hidden></div>
+    </section>
+
+    <!-- VIEW 5: BILINGUAL GLOSSARY -->
+    <section id="view-glossary" class="view-panel" aria-label="中英詞彙表">
+      <div class="view-intro">
+        <h2>🔤 組織行為研究方法・中英專有名詞辭典 <span class="en-sub">Bilingual Research Methods Glossary (English ↔ 繁體中文)</span></h2>
+        <p>涵蓋研究邏輯、測量理論、信效度、SEM、中介調節、測量恆等性、縱貫面板與多層次分析核心術語，皆保留英文原文、常見縮寫、精準定義與章節跳轉。</p>
+        <div class="filter-bar">
+          <input type="search" id="glossary-search" placeholder="輸入英文、縮寫或中文搜尋術語（如 AVE, IMM, RI-CLPM, 衰減）…" />
+          <select id="glossary-cat-filter" aria-label="分類篩選"></select>
+        </div>
+        <div class="alpha-bar" id="glossary-alpha-bar"></div>
+        <div class="filter-meta" id="glossary-count-label"></div>
+      </div>
+      <div id="glossary-table-wrap" class="table-wrap"></div>
+    </section>
+
+    <!-- VIEW 6: QUIZZES & FLASHCARDS -->
+    <section id="view-quizzes" class="view-panel" aria-label="測驗與翻卡">
+      <div class="view-intro">
+        <h2>📝 博士生精熟檢核：歷屆小考詳解 × SEM 概念題庫 × 翻牌卡 <span class="en-sub">Mastery Quizzes &amp; Teaching Flashcards</span></h2>
+        <p>完整整合熊欣華教授四次課堂小考全部題目（含易錯題 ⚑ 警示與觀念辨析）與 Gordon Cheung 教授 SEM 進階精熟測驗，並附 24 張快速記憶翻牌卡與自動錯題本。</p>
+        <div class="seg-tabs" id="quiz-subtabs">
+          <button type="button" class="seg-btn active" data-qtab="bank">🎯 專題測驗題庫</button>
+          <button type="button" class="seg-btn" data-qtab="flashcards">🃏 核心觀念翻牌卡</button>
+          <button type="button" class="seg-btn" data-qtab="wrong">⚠️ 錯題複習本 (<span id="wrong-count">0</span>)</button>
+        </div>
+      </div>
+      <div id="quiz-bank-pane"></div>
+      <div id="quiz-flashcards-pane" hidden></div>
+      <div id="quiz-wrong-pane" hidden></div>
+    </section>
+  </div>
+
+  <!-- Paper Quick-View Modal -->
+  <div id="paper-modal" class="modal" role="dialog" aria-modal="true" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="paper-modal-title">文獻導讀</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="關閉">✕</button>
+      </div>
+      <div id="paper-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p><strong>學術聲明與授權說明：</strong>本平台為組織行為學博士生個人整理之研究方法講義與授課準備知識庫，依國立臺灣大學熊欣華教授《組織行為研究法》（114-2）與紐西蘭奧克蘭大學／臺大特聘講座教授 Gordon W. Cheung（張偉雄）《SEM 研究方法系列工作坊》（2025、2026 年 6 月與 12 月）之課程架構、指定文獻及本機實跑驗證（R 4.6.1 / lavaan 0.7-3；Mplus 8.3）編纂而成。課程講義原創內容與各論文著作權歸原授課教師與期刊作者所有；平台所有示範分析均採公開資料集或模擬資料，未包含任何未公開個人資料或受版權保護之原檔。</p>
+    </div>
+  </footer>
+
+  <!-- Floating Quick-Ask Button -->
+  <button type="button" id="fab-qa" class="fab-qa" title="直接提問研究方法、R 或 Mplus 問題">🤖 提問導覽</button>
+
+  <!-- Modular Data Layers (Add future courses cleanly here) -->
+  <script src="data/papers.js"></script>
+  <script src="data/glossary.js"></script>
+  <script src="data/code_templates.js"></script>
+  <script src="data/quizzes.js"></script>
+  <script src="data/qa_engine.js"></script>
+  <script src="data/chapters_foundations.js"></script>
+  <script src="data/chapters_sem_core.js"></script>
+  <script src="data/chapters_advanced.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
