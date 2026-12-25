@@ -662,6 +662,123 @@ a:hover { text-decoration: underline; }
 .instructor-box h4 { margin: 0 0 0.35rem; color: var(--instructor); font-family: var(--f-head); }
 .instructor-box ul { margin: 0.25rem 0 0; }
 
+/* Vivid Intuition / Analogy Box & Step-by-Step Worked Example Box */
+.analogy-box {
+  background: linear-gradient(135deg, var(--ok-soft), var(--surface));
+  border: 1px solid rgba(31, 122, 76, 0.28);
+  border-left: 4.5px solid var(--ok);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.2rem;
+  margin: 1.2rem 0;
+  box-shadow: var(--shadow-sm);
+}
+.analogy-box h4 {
+  margin: 0 0 0.45rem;
+  color: var(--ok);
+  font-family: var(--f-head);
+  font-size: 1.02rem;
+}
+.analogy-box p:last-child, .analogy-box ul:last-child { margin-bottom: 0; }
+
+.worked-box {
+  background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+  border: 1px solid rgba(181, 84, 26, 0.28);
+  border-left: 4.5px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.2rem;
+  margin: 1.2rem 0;
+  box-shadow: var(--shadow-sm);
+}
+.worked-box h4 {
+  margin: 0 0 0.45rem;
+  color: var(--accent);
+  font-family: var(--f-head);
+  font-size: 1.02rem;
+}
+.worked-box p:last-child, .worked-box ol:last-child, .worked-box ul:last-child { margin-bottom: 0; }
+
+.visual-fig {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  margin: 1.15rem 0;
+}
+.visual-fig-cap {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: 0.45rem;
+  line-height: 1.5;
+}
+
+/* Expandable Deep Paper Reading Guides inside Chapters & Vault */
+.paper-guide-list {
+  display: grid;
+  gap: 0.75rem;
+}
+.paper-guide-acc {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+.paper-guide-acc[open] {
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.paper-guide-acc summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.78rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.paper-guide-acc summary::-webkit-details-marker { display: none; }
+.paper-guide-acc summary:hover { background: var(--primary-soft); }
+.pg-head-left { display: flex; flex-direction: column; gap: 0.15rem; flex: 1 1 280px; }
+.pg-cite { font-family: var(--f-head); font-size: 0.96rem; color: var(--primary); }
+.pg-hook { font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); }
+.pg-toggle-hint { font-family: var(--f-mono); font-size: 0.74rem; color: var(--muted); white-space: nowrap; }
+.paper-guide-acc[open] .pg-toggle-hint { color: var(--primary); }
+.pg-body {
+  padding: 0.9rem 1.05rem 1rem;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 0.65rem;
+  font-size: 0.9rem;
+}
+.pg-block {
+  background: var(--surface-alt);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.85rem;
+  border-left: 3px solid var(--line-strong);
+}
+.pg-block.hook { border-left-color: var(--ok); background: var(--ok-soft); }
+.pg-block.deep { border-left-color: var(--instructor); background: var(--instructor-soft); }
+.pg-block-label {
+  font-family: var(--f-head);
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 0.2rem;
+}
+.pg-block.hook .pg-block-label { color: var(--ok); }
+.pg-block.deep .pg-block-label { color: var(--instructor); }
+.pg-example {
+  border: 1px dashed var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.85rem;
+}
+.pg-example .pg-block-label { color: var(--accent); }
+
 .supp-box {
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius-md);

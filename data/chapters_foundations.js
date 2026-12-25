@@ -319,6 +319,15 @@ data.frame(
   <li><div><strong>與相近構念比較並精煉（Nomological Network）：</strong>清楚界定它與鄰近構念（e.g., 工作滿意 vs. 組織承諾）的邊界差異。</div></li>
 </ol>
 
+<div class="analogy-box">
+  <h4>💡 白話直覺：看懂 Podsakoff et al. (2016) 的「潛水艇 vs. 員工建言」經典例子</h4>
+  <ul>
+    <li><strong>必要且充分條件（Necessary &amp; Sufficient）＝「潛水艇（Submarine）」（原文 Table 6）：</strong>必須同時滿足「① 船隻 ＋ ② 能在水下自主航行 ＋ ③ 具封閉耐壓船體」，少一個就不是潛水艇（缺水下航行是普通船、缺船體是潛水衣）。</li>
+    <li><strong>家族相似結構（Family Resemblance）＝「員工建言（Employee Voice）」（原文 Table 2 &amp; 7）：</strong>組織中有人提建議改善流程（促進型建言）、有人警告風險（抑制型建言）、有人私下向主管反應、有人公開在會議上說——這些行為不必具備完全一模一樣的屬性，而是像一家人長得「各自像爸媽不同部位」，依<strong>共享屬性的程度</strong>歸在同一家族。</li>
+    <li><strong>為什麼定義不清會毀掉整篇論文？</strong>假如把「心理安全感」定義成「<em>能讓團隊績效提升的氛圍</em>」，那就犯了<strong>用後果定義構念（tautology）</strong>的致命錯誤——你根本還沒做研究，就已經在定義裡偷渡了「安全感會提升績效」！</li>
+  </ul>
+</div>
+
 <h3>三、變數角色光譜與常見誤區<span class="en">Roles of Variables</span></h3>
 <div class="table-wrap"><table>
   <thead><tr><th>變數角色</th><th>統計意義</th><th>回答問題</th><th>高頻誤用與考點</th></tr></thead>
@@ -334,6 +343,16 @@ data.frame(
 <h3>四、因果推論三條件<span class="en">Three Conditions for Causality</span></h3>
 <div class="formula">因果關係 ⇐ ① 共變（Covariation）＋ ② 時序先後（Temporal Precedence）＋ ③ 排除替代解釋（Nonspuriousness）</div>
 <p>單一時間點問卷僅能證明「共變」；多波段設計（T1 X → T2 M → T3 Y）有助於建立「時序」，但仍可能受未測混淆變數影響；唯有<strong>隨機分派實驗（randomized experiment）</strong>能最強力地同時滿足三個條件。</p>
+
+<div class="analogy-box">
+  <h4>💡 白話例子：三句話分清「中介、調節、混淆」</h4>
+  <p>想像我們在研究<strong>「主管給予彈性工時（X）→ 員工工作績效（Y）」</strong>：</p>
+  <ul>
+    <li><strong>中介（Mediator, How/Why）：</strong>彈性工時讓員工「<em>工作—家庭平衡提升（M）</em>」，所以更有心力把工作做好 → M 是<strong>傳遞效果的橋樑</strong>。</li>
+    <li><strong>調節（Moderator, When/For whom）：</strong>對「<em>高度自律的員工（W 高）</em>」，彈性工時大幅提升績效；但對「<em>不自律的員工（W 低）</em>」，彈性工時反而讓績效下降 → W 是<strong>決定效果強弱或正負的開關／旋鈕</strong>。</li>
+    <li><strong>混淆（Confounder）：</strong>「<em>員工本身職位層級（C）</em>」越高的老鳥，本來就越常拿到彈性工時（C→X）、且原本績效就較高（C→Y） → 如果不控制 C，你會誤以為是彈性工時提升了績效！</li>
+  </ul>
+</div>
 
 <div class="lab">
   <div class="lab-h">隨堂練習：快速判斷變數角色<small>源自熊欣華教授第一次小考高頻考題</small></div>
@@ -429,6 +448,15 @@ data.frame(
   <li><strong>現代抽樣創新與品質控管（<button class="cite-link" data-paper="zickar2023">Zickar &amp; Keith, 2023</button>）：</strong>使用線上平台（如 Prolific, CloudResearch, MTurk）或滾雪球抽樣時，必須事先設計：<strong>(1) 篩選題（prescreening）確保樣本符合職場身分、(2) 注意力檢測題（attention checks / instructed response items）、(3) 作答時間檢查（speeding）與長字串檢查（longstring / careless responding）、(4) 開放題品質檢驗</strong>防範 AI 機器人作答。</li>
 </ul>
 
+<div class="analogy-box">
+  <h4>💡 白話直覺：為什麼「隨機分派」能救內效度，但「隨機抽樣」救的是外效度？</h4>
+  <ul>
+    <li><strong>隨機分派（Random Assignment → 內效度）：</strong>假設你有 100 位志願報名的員工（不具全國代表性），用丟銅板分成 50 人上領導培訓課、50 人當控制組。雖然這 100 人不能代表全台灣（外效度普通），但丟銅板讓兩組在「智商、年資、動機、甚至你沒測到的隱藏特質」上<strong>起跑點期望完全一樣</strong>——所以結訓後若實驗組績效顯著高出控制組，你可以極有把握說「是培訓造成的」！</li>
+    <li><strong>隨機抽樣（Random Sampling → 外效度）：</strong>從全公司 5,000 人名單亂數抽出 300 人做調查，讓樣本像母群的「縮小版模型」，才能放心把結論推論回全公司。</li>
+    <li><strong>系統抽樣的「週期陷阱」實例：</strong>某工廠員工名冊依「每 10 人一班，第 1 位是班長、第 2–10 位是作業員」排列，若你剛好設「每隔 10 人抽 1 位」並從第 1 號開始抽，結果整份樣本 <strong>100% 全是班長</strong>、一個作業員都沒有！</li>
+  </ul>
+</div>
+
 <div class="trap-box">
   <h4>Gordon 的時序設計鐵則（D2 &amp; D3）</h4>
   <ul>
@@ -471,9 +499,38 @@ data.frame(
 <div class="formula">X = T + E　｜　信度 ρ<sub>xx</sub> = Var(T) / Var(X)　｜　r<sub>obs</sub> = r<sub>true</sub> × √(ρ<sub>xx</sub> · ρ<sub>yy</sub>)　｜　ρ<sub>XZ</sub> ≈ ρ<sub>X</sub> · ρ<sub>Z</sub>（當 r<sub>XZ</sub> = 0）</div>
 <p>即使測量誤差完全隨機（平均為 0、與真分數無關），仍會把雙變量觀察相關往 0 拉（衰減）。更致命的是，當檢驗調節效果時，若 X 與 Z 的信度各為 .70 且彼此獨立，交互作用項 XZ 的信度會驟降至 <strong>.70 × .70 = .49</strong>（熊老師第二次小考 Q5）！這就是為什麼傳統迴歸（MMR / PROCESS）檢驗調節效果時檢定力極低、係數嚴重失真。</p>
 
+<div class="analogy-box">
+  <h4>💡 白話直覺：體重計的「隨機晃動」如何吃掉你的研究發現？</h4>
+  <p>想像你在用一台指針每次都會隨機左右亂晃 ±3 公斤的舊體重計（信度只有 0.80），去量「每日熱量攝取（信度 0.80）」與「體重」的關係。即使真實世界裡兩者相關高達 <strong>0.80</strong>，因為兩把尺都在亂晃，你實際算出來的相關會立刻縮水成 <code>0.80 × √0.80 × √0.80 = 0.64</code>（硬生生被吃掉 20%）！若換成多元迴歸或相乘交互項，雜訊互相干擾甚至會讓顯著效果徹底消失——<strong>這就是 Gordon 教授整套課程主張「必須用 SEM 把誤差項 E 獨立拆出來」的根本理由</strong>。</p>
+</div>
+
 <div data-lab="lab-atten"></div>
 
 <h3>二、反映性（Reflective）vs. 形成性（Formative）指標<span class="en">Measurement Model Specification</span></h3>
+<div class="visual-fig">
+  <svg class="pd" viewBox="0 0 640 165" role="img" aria-label="反映性與形成性指標箭頭方向對照圖">
+    <defs><marker id="ah-rf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink)"/></marker></defs>
+    <!-- Left: Reflective -->
+    <text x="150" y="18" text-anchor="middle" style="fill:var(--primary);font-weight:700;font-size:13px">反映性構念（Reflective：構念 → 指標）</text>
+    <ellipse class="lat" cx="150" cy="64" rx="68" ry="26"/><text class="lbl" x="150" y="69" text-anchor="middle">酒醉程度 / 滿意度</text>
+    <rect class="node" x="28" y="122" width="72" height="30" rx="4"/><text class="lbl" x="64" y="142" text-anchor="middle" style="font-size:11px">走路搖晃</text>
+    <rect class="node" x="114" y="122" width="72" height="30" rx="4"/><text class="lbl" x="150" y="142" text-anchor="middle" style="font-size:11px">口齒不清</text>
+    <rect class="node" x="200" y="122" width="72" height="30" rx="4"/><text class="lbl" x="236" y="142" text-anchor="middle" style="font-size:11px">反應變慢</text>
+    <line class="arrow" x1="115" y1="86" x2="72" y2="120" marker-end="url(#ah-rf)"/>
+    <line class="arrow" x1="150" y1="90" x2="150" y2="120" marker-end="url(#ah-rf)"/>
+    <line class="arrow" x1="185" y1="86" x2="228" y2="120" marker-end="url(#ah-rf)"/>
+    <!-- Right: Formative -->
+    <text x="490" y="18" text-anchor="middle" style="fill:var(--accent);font-weight:700;font-size:13px">形成性構念（Formative：指標 → 構念）</text>
+    <ellipse class="lat" cx="490" cy="134" rx="68" ry="24" style="stroke:var(--accent);fill:var(--accent-soft)"/><text class="lbl" x="490" y="139" text-anchor="middle">社經地位 (SES)</text>
+    <rect class="node" x="368" y="42" width="72" height="30" rx="4"/><text class="lbl" x="404" y="62" text-anchor="middle" style="font-size:11px">教育程度</text>
+    <rect class="node" x="454" y="42" width="72" height="30" rx="4"/><text class="lbl" x="490" y="62" text-anchor="middle" style="font-size:11px">年收入</text>
+    <rect class="node" x="540" y="42" width="72" height="30" rx="4"/><text class="lbl" x="576" y="62" text-anchor="middle" style="font-size:11px">職業聲望</text>
+    <line class="arrow" x1="412" y1="72" x2="452" y2="112" marker-end="url(#ah-rf)"/>
+    <line class="arrow" x1="490" y1="72" x2="490" y2="108" marker-end="url(#ah-rf)"/>
+    <line class="arrow" x1="568" y1="72" x2="528" y2="112" marker-end="url(#ah-rf)"/>
+  </svg>
+  <div class="visual-fig-cap">💡 <strong>Jarvis et al. (2003) 瞬間秒懂測驗（「酒醉 vs. 社經地位」）：</strong>「走路搖晃、口齒不清、反應變慢」是因為人<strong>已經酒醉</strong>才表現出來的症狀（反映性：刪掉一題不影響定義，且酒越醉三者一定同時升高）；但「讀了博士、中樂透加薪、升職」是<strong>造成社經地位上升的原因</strong>（形成性：中樂透加薪並不會自動讓你多拿一個博士學位，三者不必高相關，所以根本不能用 Cronbach's α 刪題！）。</div>
+</div>
 <div class="table-wrap"><table>
   <thead><tr><th>判斷準則（Jarvis et al., 2003）</th><th>反映性構念（Reflective / Effect Indicators）</th><th>形成性構念（Formative / Causal Indicators）</th></tr></thead>
   <tbody>
@@ -549,6 +606,12 @@ data.frame(
 
 <h3>一、三種控制情境模擬（Confounder vs. Suppressor vs. Collider）<span class="en">Three Scenarios of Statistical Control</span></h3>
 <p>同一個真實因果效果 <code>X → Y = 0.50</code>，放入控制變數 <code>C</code> 後，可能把係數修正回真相，也可能把真相徹底毀掉。點擊下方三個情境檢視實跑結果（N = 1,000 模擬資料）：</p>
+
+<div class="analogy-box">
+  <h4>💡 白話直覺：為什麼控制「共同結果（Collider）」反而會製造假關係？</h4>
+  <p>舉一個職場招聘的經典例子：假設一家頂尖管顧公司錄取標準是<strong>「高智商（X）」或「超強人脈（Y）」只要有一項極高就會被錄取（C = 是否錄取）</strong>。在全體應徵者中，智商跟人脈原本完全無關（r = 0）；但如果你的研究「只看已錄取員工（等同控制了 C = 1）」，你會驚訝發現：<em>凡是人脈很普通卻能錄取的人，智商一定超高；凡是智商普通卻能錄取的人，人脈一定超強</em>——智商與人脈竟然變成<strong>顯著負相關</strong>！這就是<strong>碰撞偏誤（Collider Bias）</strong>：控制了 X 與 Y 的共同後果，反而憑空捏造出錯誤的統計關聯。</p>
+</div>
+
 <div data-lab="lab-cv"></div>
 
 <h3>二、要不要放這個控制變數？<button class="cite-link" data-paper="bernerth2016">Bernerth &amp; Aguinis (2016)</button> 決策樹<span class="en">Control Variable Decision Tree</span></h3>

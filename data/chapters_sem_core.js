@@ -38,14 +38,40 @@ window.OB_CHAPTERS_PART2 = [
   </tbody>
 </table></div>
 
-<h3>二、模型識別與潛在變數尺度設定（Scale Setting）<span class="en">Identification &amp; Scaling</span></h3>
-<div class="formula">自由度 df = p(p + 1) / 2 − q　　（含平均結構時，已知資訊另加 p 個樣本平均數）</div>
-<ul>
-  <li><strong>識別不足（Under-identified, df &lt; 0）：</strong>未知數多於方程式，無唯一解（例：單一潛在變數僅 2 題且未與其他因素連結）。</li>
-  <li><strong>恰好識別（Just-identified / Saturated, df = 0）：</strong>參數剛好完全重現樣本共變矩陣，χ² = 0、CFI = 1，<strong>無法檢驗整體適配度</strong>（例：單因素 3 題 CFA 或飽和路徑模型）。</li>
-  <li><strong>過度識別（Over-identified, df &gt; 0）：</strong>已知資訊大於待估參數，才能檢驗模型與資料的適配度（例：單因素 4 題以上，df = 2）。</li>
-  <li><strong>尺度設定三法：</strong>(1) 參照題法（固定第一題 λ = 1，軟體預設）；(2) 標準化法（固定潛在變異數 = 1）；(3) <strong>效果編碼法（Effect Coding：平均負荷 = 1、平均截距 = 0）</strong>，跨群組與縱貫恆等性檢定時 Gordon 最推薦！</li>
-</ul>
+<h3>二、模型識別、自由度（df）與潛在變數尺度設定：徹底講透原理！<span class="en">Identification, Degrees of Freedom &amp; Scale Setting</span></h3>
+
+<div class="analogy-box">
+  <h4>💡 白話直覺 1：用「國中解聯立方程式」秒懂模型識別與自由度（df）為何如此重要！</h4>
+  <p>SEM 本質上就是請電腦用「樣本共變數矩陣給的<strong>已知方程式數 <code>p(p+1)/2</code></strong>」去解出「模型裡想估計的<strong>未知參數數 <code>q</code></strong>」，兩者相減就是<strong>自由度 <code>df = p(p+1)/2 − q</code></strong>：</p>
+  <ul>
+    <li><strong>① 識別不足（Under-identified，df &lt; 0）＝「給你 1 條式子解 2 個未知數」：</strong><br>
+      假設我只告訴你 <code>a + b = 10</code>（1 個已知，2 個未知 → <code>df = −1</code>），請問 <code>a</code> 和 <code>b</code> 各是多少？可能是 (1,9)、(5,5)、(3,7)——<strong>有無窮多組解</strong>！這就像單一因素只有 <strong>2 題</strong>：已知 <code>2×3/2 = 3</code> 個資訊（2 個變異＋1 個共變），卻要估 <strong>4 個參數</strong>（1 負荷＋2 誤差＋1 因素變異），<code>df = −1</code>，電腦根本算不出來！</li>
+    <li><strong>② 恰好識別（Just-identified，df = 0）＝「給你 2 條式子解 2 個未知數」：</strong><br>
+      再給你 <code>a − b = 2</code>（2 個已知，2 個未知 → <code>df = 0</code>），這下算得出唯一解 <code>a = 6, b = 4</code>。但有個致命問題：<strong>你沒有任何多餘的線索可以檢查「這個模型到底合不合理」</strong>！就像平面上任意兩點永遠可以畫出一條完美直線（χ² = 0, CFI = 1），即使真實資料是個圓形你也抓不出來。<strong>單一因素 3 題（6 已知 − 6 未知 = 0）與所有傳統 OLS 迴歸都是恰好識別</strong>，無法單獨檢驗局部適配度！</li>
+    <li><strong>③ 過度識別（Over-identified，df &gt; 0）＝「給你 3 條以上式子解 2 個未知數」← SEM 的黃金目標！</strong><br>
+      我再多給你第 3 條線索 <code>2a + b = 16</code>（3 已知 − 2 未知 → <code>df = +1</code>）。把剛剛解出的 (6, 4) 帶進去驗算：若 <code>2(6)+4 = 16</code> 吻合，代表你的理論模型通過考驗；若實際資料顯示 <code>2a + b = 25</code>，多出來的那個自由度立刻幫你抓包「模型與真實世界不合」！<strong>這就是為何自由度 df > 0 如此重要——沒有多餘的 df，你就沒有資格檢驗模型適配度（χ², CFI, RMSEA, SRMR）！</strong>單一因素至少 <strong>4 題（10 已知 − 8 未知 = df +2）</strong>才能局部過度識別。</li>
+  </ul>
+</div>
+
+<div class="analogy-box">
+  <h4>💡 白話直覺 2：潛在變數為何「一定要設定尺度（Scale Setting）」？</h4>
+  <p>潛在構念（如「工作滿意度 F」）是肉眼看不見、<strong>沒有天然單位</strong>的抽象概念——Gordon 教授在課堂上打了一個超神比喻：「<em>就像從台大到台北車站的距離，你可以用 <strong>5 公里</strong>、<strong>搭 4 站捷運</strong>、<strong>走路 60 分鐘</strong> 或 <strong>計程車費 180 元</strong> 來表示！</em>」</p>
+  <p>在方程式 <code>X = λ · F + δ</code> 中，因為 <code>λ</code> 和 <code>F</code> 都是未知數，電腦會陷入「無限等價僵局」：把 <code>F</code> 放大 2 倍、同時把所有 <code>λ</code> 縮小一半，<code>(0.5λ)·(2F) = λF</code> 得出完全一模一樣的資料！因此我們<strong>必須先幫這把看不見的尺釘住「1 單位是多長」</strong>，有以下三種釘尺法：</p>
+</div>
+
+<div class="worked-box">
+  <h4>🔬 一步步算給你看：三種尺度設定法在數字上到底發生了什麼事？</h4>
+  <p>假設一個 4 題構念在標準化（Var(F)=1）下的負荷為 <strong>λ = [0.44, 0.88, 0.66, 0.88]</strong>：</p>
+  <ol>
+    <li><strong>方法一 · 參照指標法（固定第一題 λ₁ = 1，lavaan / Mplus 預設）：</strong>等同把全部負荷都除以第一題的 0.44 → 新負荷變成 <strong>[1.00, 2.00, 1.50, 2.00]</strong>，代表「F 對第 2 題的影響是對第 1 題的 <strong>2 倍</strong>」；同時 F 的潛在變異數變成 <code>0.44² = 0.1936</code>。<em>單組 CFA 時適配與結論完全等價；但跨組比較（ME/I）時若第 1 題本身在不同群體就不等值，會把誤差傳染給全部題目！</em></li>
+    <li><strong>方法二 · 標準化法（固定因素變異數 Var(F) = 1）：</strong>直接解出全部 4 個負荷 [0.44, 0.88, 0.66, 0.88]，且因素間共變數直接就是相關係數 r。<em>缺點：跨組比較時強迫假設各組變異數相等，往往不符現實。</em></li>
+    <li><strong>方法三 · 效果編碼法（Effect Coding：令平均負荷 = 1、平均截距 = 0，Gordon 2026 最推薦）：</strong>把「全部題目的平均」當成 1 單位，不偏袒任何單一題項，且潛在平均數直接等於加權題目平均，跨組與縱貫恆等性最穩健！</li>
+  </ol>
+</div>
+
+<div data-lab="lab-id"></div>
+
+<div class="formula">自由度 df = p(p + 1) / 2 − q　　（p = 觀察題項數；q = 自由估計參數數；單因素 4 題以上才局部過度識別）</div>
 
 <h3>三、適配指標全解析與動態計算器<span class="en">Goodness-of-Fit Indices</span></h3>
 <div class="table-wrap"><table>
@@ -60,6 +86,11 @@ window.OB_CHAPTERS_PART2 = [
   </tbody>
 </table></div>
 <p class="fb">※ 現代頂尖期刊<strong>已淘汰</strong> GFI、AGFI、χ²/df（Normed Chi-square），勿再當主力指標報告。</p>
+
+<div class="analogy-box">
+  <h4>💡 白話直覺：為什麼 χ² 幾乎每次都顯著？什麼是「簡約誤差（Parsimony Error）」？</h4>
+  <p>Gordon 教授在 Day 4 上午點破關鍵：χ² 檢定的是極度嚴苛的「<strong>完全適配（Exact Fit）</strong>」——要求所有沒畫箭頭的交叉負荷都<strong>精準等於 0.00000</strong>。但在真實問卷裡，員工填答「工作滿意度」與「組織承諾」時，難免有 0.08 或 0.12 的微小交叉負荷；我們為了模型簡潔與可識別而<strong>故意把這些微小交叉負荷設為 0</strong>，這種刻意簡化產生的微小落差就叫<strong>簡約誤差（Parsimony Error）</strong>。樣本一大（N > 300），χ² 就會把這個無傷大雅的 0.08 放大成 p &lt; .001！因此才需要 CFI、RMSEA、SRMR 給模型合理的容錯空間。</p>
+</div>
 
 <div data-lab="lab-fit"></div>
 
@@ -170,6 +201,15 @@ OUTPUT:   SAMPSTAT STDYX MODINDICES(10);</code></pre>
   </tbody>
 </table></div>
 <div class="formula">CR = (Σλ<sub>i</sub>)² / [ (Σλ<sub>i</sub>)² + Σ(1 − λ<sub>i</sub>²) ]　　AVE = (Σλ<sub>i</sub>²) / k　　（λ<sub>i</sub> 為完全標準化因素負荷）</div>
+
+<div class="analogy-box">
+  <h4>💡 白話直覺：一次搞懂「信度（CR）vs. 聚斂效度（AVE）vs. 區辨效度」的差別！</h4>
+  <ul>
+    <li><strong>信度（CR）＝「射箭穩不穩（群聚程度）」：</strong>同一組題目彼此有沒有口徑一致。為何 α 有瑕疵？因為 α 假設每題的準確度（負荷 λ）一模一樣，但實務上有些題負荷 .88、有些只有 .55，<strong>CR（McDonald's ω）</strong>才允許每題權重不同！</li>
+    <li><strong>聚斂效度（AVE）＝「構念本身解釋了多少比例的題目變異」：</strong>把每題標準化負荷平方（λ² = 該題被構念解釋的變異比例 R²）再取平均。<strong>AVE ≥ .50 的白話意義是：「構念自己解釋的真訊號（≥ 50%），至少要比測量誤差（&lt; 50%）還大！」</strong>若 AVE = .37（如 HS1939 的 visual），代表這組題目有 63% 都是雜訊誤差，當然不能用！</li>
+    <li><strong>二階因素為什麼不能報 α（要用 ω<sub>H</sub>）？</strong>假設「工作敬業」由「活力 3 題＋奉獻 3 題＋專注 3 題」組成。如果你把 9 題丟進 SPSS 算 Cronbach's α = .91，這 91% 其實混進了「活力自己 3 題很像、奉獻自己 3 題很像」的<em>一階子維度變異</em>，嚴重膨脹了「二階敬業總構念」真正的信度！唯有 <strong>ω<sub>H</sub></strong> 能只算二階總構念透過 <code>γ × λ</code> 解釋的純粹變異。</li>
+  </ul>
+</div>
 
 <div data-lab="lab-cr"></div>
 
@@ -306,6 +346,11 @@ OUTPUT:   SAMPSTAT STDYX MODINDICES(10);
 </svg>
 <div class="formula">間接效果（Indirect Effect）= a · b　　總效果（Total Effect）c = c′ + a · b</div>
 
+<div class="analogy-box">
+  <h4>💡 白話直覺：為什麼兩個常態變數相乘（a × b）會變「偏斜」？</h4>
+  <p>想像你在擲兩顆標準常態鐘形骰子（平均都是 0.30）：大多數時候兩顆都在 0.30 附近，乘起來約 0.09；但只要偶爾兩顆<strong>同時</strong>擲出偏高的 0.70，乘積會瞬間暴衝到 <code>0.70 × 0.70 = 0.49</code>（長長的右尾）；反之兩顆都擲出負值 −0.10，負負得正變成 <code>+0.01</code>（左尾被壓扁反彈）！因此 <code>a × b</code> 的抽樣分配<strong>天生左窄右長、極度不對稱</strong>。Sobel test 卻天真地套用左右對稱的鐘形 Z 檢定，導致檢定力偏低且信賴區間歪掉——<strong>Bootstrap（直接從樣本重抽 5,000 次畫出真實不對稱直方圖）</strong>與 <strong>Monte Carlo 模擬（mccimm）</strong>才真正貼合現實！</p>
+</div>
+
 <h3>一、互動實驗室：親眼見證 a × b 偏斜分配與 Bootstrap vs. Sobel 差異<span class="en">Live Bootstrap Simulator</span></h3>
 <div data-lab="lab-boot"></div>
 
@@ -426,6 +471,38 @@ OUTPUT:   SAMPSTAT STDYX CINTERVAL(BCBOOTSTRAP);</code></pre>
 <div data-lab="lab-mod"></div>
 
 <h3>二、調節效果 vs. 互動效果與 <button class="cite-link" data-paper="gardner2017">Gardner et al. (2017)</button> 理論分類<span class="en">Moderation vs. Interaction Taxonomy</span></h3>
+<div class="visual-fig">
+  <svg class="pd" viewBox="0 0 660 175" role="img" aria-label="Gardner 2017 三種線性交互作用型態圖">
+    <!-- Panel 1: Strengthening -->
+    <rect x="8" y="8" width="205" height="158" rx="8" fill="var(--surface)" stroke="var(--line)"/>
+    <text x="110" y="28" text-anchor="middle" style="fill:var(--ok);font-weight:700;font-size:12px">① 強化（Strengthening）</text>
+    <text x="110" y="43" text-anchor="middle" style="font-size:10px">β₁ 與 β₃ 同號（例：皆正）</text>
+    <line class="ax" x1="32" y1="142" x2="192" y2="142"/><line class="ax" x1="32" y1="56" x2="32" y2="142"/>
+    <line x1="48" y1="128" x2="176" y2="62" stroke="var(--primary)" stroke-width="2.4"/>
+    <line x1="48" y1="130" x2="176" y2="108" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="178" y="65" style="fill:var(--primary);font-size:10px">高W</text><text x="178" y="112" style="font-size:10px">低W</text>
+    <text x="110" y="158" text-anchor="middle" style="font-size:10px">W越高，斜率越陡峭（方向不變）</text>
+    <!-- Panel 2: Weakening / Buffering -->
+    <rect x="228" y="8" width="205" height="158" rx="8" fill="var(--surface)" stroke="var(--line)"/>
+    <text x="330" y="28" text-anchor="middle" style="fill:var(--warn);font-weight:700;font-size:12px">② 削弱／緩衝（Weakening）</text>
+    <text x="330" y="43" text-anchor="middle" style="font-size:10px">β₁ 與 β₃ 異號（斜率趨緩至 0）</text>
+    <line class="ax" x1="252" y1="142" x2="412" y2="142"/><line class="ax" x1="252" y1="56" x2="252" y2="142"/>
+    <line x1="268" y1="126" x2="396" y2="116" stroke="var(--primary)" stroke-width="2.4"/>
+    <line x1="268" y1="128" x2="396" y2="64" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="398" y="120" style="fill:var(--primary);font-size:10px">高W</text><text x="398" y="68" style="font-size:10px">低W</text>
+    <text x="330" y="158" text-anchor="middle" style="font-size:10px">例：心理資本緩衝壓力對倦怠之衝擊</text>
+    <!-- Panel 3: Reversing -->
+    <rect x="448" y="8" width="205" height="158" rx="8" fill="var(--surface)" stroke="var(--line)"/>
+    <text x="550" y="28" text-anchor="middle" style="fill:var(--bad);font-weight:700;font-size:12px">③ 反轉（Reversing / Crossover）</text>
+    <text x="550" y="43" text-anchor="middle" style="font-size:10px">β₁ 與 β₃ 異號且交點落在觀察範圍內</text>
+    <line class="ax" x1="472" y1="142" x2="632" y2="142"/><line class="ax" x1="472" y1="56" x2="472" y2="142"/>
+    <line x1="488" y1="126" x2="616" y2="68" stroke="var(--primary)" stroke-width="2.4"/>
+    <line x1="488" y1="68" x2="616" y2="126" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="618" y="72" style="fill:var(--primary);font-size:10px">高W</text><text x="618" y="130" style="font-size:10px">低W</text>
+    <text x="550" y="158" text-anchor="middle" style="font-size:10px">高W為正斜率、低W翻轉成負斜率</text>
+  </svg>
+  <div class="visual-fig-cap">📌 <strong>Gardner et al. (2017, ORM) 核心提醒：</strong>寫調節假設時不要只籠統寫「W 調節 X 與 Y 的關係」，應明確預測屬於上圖哪一種精確型態（強化、緩衝/替代、還是反轉）！</div>
+</div>
 <ul>
   <li><strong>統計無法決定誰是 X、誰是 W：</strong>在數學式裡 X 與 W 完全對稱，是<strong>理論</strong>決定誰是自變數、誰是調節變數。</li>
   <li><strong>Gordon 先修課提醒（調節 vs. 互動）：</strong>若兩變數在理論地位平等（如「員工特質 × 環境要求」），稱<strong>互動效果（interactive effect）</strong>；操作詮釋技巧是先調整編碼讓 b₁、b₂ 同方向，再區分<strong>強化（synergistic / enhancing）</strong>、<strong>緩衝/替代（buffering / substitute）</strong>或<strong>拮抗/反轉（antagonistic）</strong>。</li>

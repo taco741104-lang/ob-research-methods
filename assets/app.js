@@ -1,5 +1,5 @@
 /* ==========================================================================
-   組織行為量化研究方法互動平台 — Core Engine & 11 Interactive Labs
+   組織行為量化研究方法互動平台 — Core Engine & 13 Interactive Labs
    Zero-dependency vanilla ES6+, offline & GitHub Pages ready
    ========================================================================== */
 
@@ -14,6 +14,7 @@
   ];
   const PAPERS = window.OB_PAPERS || [];
   const PAPER_MAP = Object.fromEntries(PAPERS.map(p => [p.id, p]));
+  const PAPER_GUIDES = window.OB_PAPER_GUIDES || {};
   const GLOSSARY = window.OB_GLOSSARY || [];
   const CODE_TEMPLATES = window.OB_CODE_TEMPLATES || [];
   const CHEATSHEET = window.OB_SYNTAX_CHEATSHEET || [];
@@ -80,7 +81,7 @@
   }
 
   /* ========================================================================
-     11 SCOPED INTERACTIVE LABS (work both inside chapters & in Labs Hub)
+     13 SCOPED INTERACTIVE LABS (work both inside chapters & in Labs Hub)
      ======================================================================== */
   const LAB_DEFS = [
     {
@@ -285,6 +286,152 @@
         }
         $$("button", seg).forEach(b => b.addEventListener("click", () => draw(b.dataset.k)));
         draw("conf");
+      }
+    },
+    {
+      id: "lab-id",
+      short: "模型識別與尺度設定",
+      title: "互動實驗室：模型識別（df 計算）與潛在變數尺度設定（Scale Setting）",
+      sub: "切換題數與尺度設定法，直覺看懂「為何 df > 0 才能檢驗適配」與「為何固定 λ₁=1 或 Var(F)=1 不會改變模型結果」",
+      html: () => `
+        <div class="ctrls">
+          <div class="ctrl"><label>1. 選擇 CFA 模型結構</label>
+            <select data-el="m">
+              <option value="1f2">單因素 2 題（p = 2）→ 不足識別！</option>
+              <option value="1f3">單因素 3 題（p = 3）→ 恰好識別（飽和）</option>
+              <option value="1f4" selected>單因素 4 題（p = 4）→ 過度識別（單因素推薦）</option>
+              <option value="2f3">雙因素各 3 題（p = 6，因素相關）→ 過度識別</option>
+              <option value="2f4">雙因素各 4 題（p = 8，因素相關）→ 過度識別</option>
+            </select>
+          </div>
+          <div class="ctrl"><label>2. 潛在變數尺度設定法（Scale Setting）</label>
+            <select data-el="sc">
+              <option value="marker" selected>① 標記變數法：固定第一題 λ₁ = 1（lavaan / Mplus 預設）</option>
+              <option value="var">② 固定因素變異數法：Var(F) = 1（標準化潛在尺度）</option>
+              <option value="ec">③ 效果編碼法：mean(λ) = 1（Gordon / Little 2006 推薦）</option>
+            </select>
+          </div>
+        </div>
+        <svg class="pd" data-el="svg" viewBox="0 0 680 215" role="img" aria-label="模型識別與尺度設定路徑圖"></svg>
+        <div class="readout">
+          <div class="stat-card"><div class="k">已知共變資訊 p(p+1)/2</div><div class="v" data-el="s">—</div></div>
+          <div class="stat-card"><div class="k">自由估計參數 q</div><div class="v" data-el="q">—</div></div>
+          <div class="stat-card"><div class="k">自由度 df = 已知 − 未知</div><div class="v" data-el="df">—</div></div>
+          <div class="stat-card"><div class="k">模型識別狀態</div><div class="v" data-el="st" style="font-size:.98rem">—</div></div>
+        </div>
+        <div class="verdict" data-el="v"></div>
+        <div class="worked-box" style="margin:.4rem 0 0" data-el="scalebox"></div>
+      `,
+      init(root) {
+        const MODELS = {
+          "1f2": { k: 1, m: 2, p: 2, title: "單因素 2 題" },
+          "1f3": { k: 1, m: 3, p: 3, title: "單因素 3 題" },
+          "1f4": { k: 1, m: 4, p: 4, title: "單因素 4 題" },
+          "2f3": { k: 2, m: 3, p: 6, title: "雙因素各 3 題" },
+          "2f4": { k: 2, m: 4, p: 8, title: "雙因素各 4 題" }
+        };
+        const BASE_L = [0.44, 0.88, 0.66, 0.88]; // Gordon 課堂經典數值
+        const mSel = $('[data-el="m"]', root), scSel = $('[data-el="sc"]', root), svg = $('[data-el="svg"]', root);
+        const uid = "ahid" + Math.random().toString(36).slice(2, 7);
+
+        function update() {
+          const cfg = MODELS[mSel.value];
+          const sc = scSel.value;
+          const p = cfg.p, k = cfg.k, m = cfg.m;
+          const s = (p * (p + 1)) / 2;
+          const fcov = (k * (k - 1)) / 2;
+          const freeLoad = sc === "var" ? p : (p - k);
+          const freeFVar = sc === "var" ? 0 : k;
+          const freeErr = p;
+          const q = freeLoad + freeFVar + freeErr + fcov;
+          const df = s - q;
+
+          $('[data-el="s"]', root).textContent = `${s} 個`;
+          $('[data-el="q"]', root).textContent = `${q} 個`;
+          $('[data-el="df"]', root).textContent = df > 0 ? `+${df}` : String(df);
+
+          const stEl = $('[data-el="st"]', root);
+          const vEl = $('[data-el="v"]', root);
+          if (df < 0) {
+            stEl.textContent = "❌ 不足識別 (df < 0)";
+            vEl.className = "verdict no";
+            vEl.innerHTML = `<strong>無解！</strong>已知樣本共變資訊只有 <strong>${s} 個</strong>，卻要解 <strong>${q} 個</strong>未知數（就像「a + b = 10」一條方程式解兩個未知數，有無限多組解）。R / Mplus 會報錯無法收斂！解方：補到至少 3 題，或把本因素放進多因素 CFA 借用跨因素共變資訊。`;
+          } else if (df === 0) {
+            stEl.textContent = "⚠️ 恰好識別 (df = 0)";
+            vEl.className = "verdict mid";
+            vEl.innerHTML = `<strong>唯一解，但無法檢驗好壞！</strong>已知 <strong>${s} 個</strong>剛好等於未知 <strong>${q} 個</strong>（飽和模型 Saturated Model），模型會完美複製樣本矩陣，導致 <strong>χ² = 0、CFI = 1.000、RMSEA = 0.000 永遠成立</strong>——即使題目亂寫一通也永遠「完美適配」，沒有檢驗力！`;
+          } else {
+            stEl.textContent = `✅ 過度識別 (df = +${df})`;
+            vEl.className = "verdict ok";
+            vEl.innerHTML = `<strong>科學可檢驗模型！</strong>已知 <strong>${s} 個</strong>大於未知 <strong>${q} 個</strong>，多出的 <strong>df = ${df}</strong> 就是用來檢驗「理論模型 Σ(θ) 與真實資料 S 差多少」的剩餘資訊（算出 χ²、CFI、RMSEA、SRMR）。自由度參數拆解：自由負荷 ${freeLoad} ＋ 自由誤差變異 ${freeErr} ＋ 自由因素變異 ${freeFVar}${fcov ? ` ＋ 因素共變 ${fcov}` : ""} ＝ ${q}。`;
+          }
+
+          // Compute rescaled loadings for Factor 1 using Gordon's exact numbers
+          const base = BASE_L.slice(0, m);
+          const avg = base.reduce((a, b) => a + b, 0) / base.length;
+          let unstd, fvar, scaleDesc;
+          if (sc === "marker") {
+            unstd = base.map(v => v / base[0]);
+            fvar = base[0] * base[0];
+            scaleDesc = `固定第 1 題 <code>λ₁ = 1.00</code>（給潛在變數一把「以第 1 題為 1 單位」的尺）：其餘負荷量全部除以 <code>${fx(base[0], 2)}</code> 變成 <strong>[${unstd.map(v => fx(v, 2)).join(", ")}]</strong>，因素變異數變成 <strong>Var(F₁) = ${fx(base[0], 2)}² = ${fx(fvar, 4)}</strong>。`;
+          } else if (sc === "var") {
+            unstd = base.slice();
+            fvar = 1.0;
+            scaleDesc = `固定因素變異數 <code>Var(F₁) = 1.00</code>（把潛在變數當成標準常態 Z 分數）：所有負荷量全部自由估計，得到 <strong>[${unstd.map(v => fx(v, 2)).join(", ")}]</strong>。缺點是跨組比較（ME/I）時無法檢驗兩組潛在變異是否相等。`;
+          } else {
+            unstd = base.map(v => v / avg);
+            fvar = avg * avg;
+            scaleDesc = `限制所有負荷量平均為 1（<code>mean(λ) = 1.00</code>，本例原平均 ${fx(avg, 3)}）：負荷量等比縮放為 <strong>[${unstd.map(v => fx(v, 2)).join(", ")}]</strong>，因素變異數為 <strong>Var(F₁) = ${fx(fvar, 4)}</strong>。好處是不依賴「挑哪一題當參考題」，這正是 Gordon 的 <code>MEI</code> 套件採用的預設法！`;
+          }
+          $('[data-el="scalebox"]', root).innerHTML = `
+            <h4>📏 即時尺度換算示範（對應第 06 章 Gordon 課堂數值例）</h4>
+            <p style="margin:0 0 .35rem">${scaleDesc}</p>
+            <p style="margin:0;font-size:.86rem;color:var(--ink-soft)">💡 <strong>最關鍵的結論：</strong>無論你選哪一種尺度設定法，<strong>自由度 df（永遠 = ${df}）、χ²、CFI、RMSEA、SRMR 以及標準化負荷（${base.map(v => fx(v, 2)).join(", ")}）全部一模一樣</strong>！就像同一段距離用公里（1.0）、公尺（1000）或步行分鐘（12）量測，物理距離從未改變。</p>
+          `;
+
+          // Draw SVG path diagram (show Factor 1, or Factor 1 + Factor 2)
+          const W = 680, H = 215;
+          let els = `<defs><marker id="${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink)"/></marker></defs>`;
+          const drawFactor = (fIdx, xStart, xEnd) => {
+            const cx = (xStart + xEnd) / 2, fy = 52;
+            const fLbl = `F${fIdx + 1}`;
+            const fvTxt = sc === "var" ? "Var=1 (固定)" : "Var=?";
+            const fvColor = sc === "var" ? "var(--accent)" : "var(--primary)";
+            els += `<ellipse cx="${cx}" cy="${fy}" rx="50" ry="26" style="fill:var(--surface);stroke:${fvColor};stroke-width:${sc === "var" ? 2.4 : 1.8}"/>`;
+            els += `<text class="lbl" x="${cx}" y="${fy - 2}" text-anchor="middle">${fLbl}</text>`;
+            els += `<text x="${cx}" y="${fy + 14}" text-anchor="middle" style="font-size:10.5px;fill:${fvColor};font-family:var(--f-mono);font-weight:700">${fvTxt}</text>`;
+            if (sc === "ec") {
+              els += `<text x="${cx}" y="17" text-anchor="middle" style="font-size:10.5px;fill:var(--accent);font-family:var(--f-mono);font-weight:700">限制：mean(λ)=1</text>`;
+            }
+            const span = xEnd - xStart;
+            const step = span / m;
+            for (let i = 0; i < m; i++) {
+              const bx = xStart + step * (i + 0.5), by = 148;
+              const isFixedLoad = (sc === "marker" && i === 0);
+              const strokeCol = isFixedLoad ? "var(--accent)" : "var(--primary)";
+              const loadTxt = isFixedLoad ? "λ=1 (固定)" : (fIdx === 0 ? `λ=${fx(unstd[i], 2)} (?)` : `λ${i + 1}=?`);
+              els += `<line x1="${cx}" y1="${fy + 26}" x2="${bx}" y2="${by - 20}" style="stroke:${strokeCol};stroke-width:${isFixedLoad ? 2.2 : 1.5}" marker-end="url(#${uid})"/>`;
+              const mx = (cx + bx) / 2 + (i < m / 2 ? -10 : 10), my = (fy + 26 + by - 20) / 2;
+              els += `<text x="${mx}" y="${my}" text-anchor="middle" style="font-size:10px;fill:${strokeCol};font-family:var(--f-mono);font-weight:700">${loadTxt}</text>`;
+              els += `<rect class="node" x="${bx - 28}" y="${by - 18}" width="56" height="32" rx="5"/>`;
+              els += `<text class="lbl" x="${bx}" y="${by + 3}" text-anchor="middle">${fIdx === 0 ? "x" : "y"}${i + 1}</text>`;
+              els += `<line x1="${bx}" y1="${by + 36}" x2="${bx}" y2="${by + 16}" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#${uid})"/>`;
+              els += `<text x="${bx}" y="${by + 48}" text-anchor="middle" style="font-size:10px;fill:var(--muted);font-family:var(--f-mono)">e${i + 1} (?)</text>`;
+            }
+          };
+          if (k === 1) {
+            drawFactor(0, 110, 570);
+          } else {
+            drawFactor(0, 18, 322);
+            drawFactor(1, 358, 662);
+            // Double-headed curved covariance arrow between F1 and F2
+            els += `<path d="M220,42 Q340,6 460,42" style="fill:none;stroke:var(--primary);stroke-width:1.6;stroke-dasharray:4 2"/>`;
+            els += `<text x="340" y="18" text-anchor="middle" style="font-size:10.5px;fill:var(--primary);font-family:var(--f-mono);font-weight:700">Cov(F1, F2) = ?</text>`;
+          }
+          svg.innerHTML = els;
+        }
+        [mSel, scSel].forEach(el => el.addEventListener("change", update));
+        update();
       }
     },
     {
@@ -945,19 +1092,9 @@
     const relatedPapers = (ch.papers || []).map(pid => PAPER_MAP[pid]).filter(Boolean);
     const papersHtml = relatedPapers.length ? `
       <div class="ch-papers-strip">
-        <h3>📎 本章核心引用與延伸閱讀文獻（點擊直達論文或看導讀）</h3>
-        <div class="mini-papers">
-          ${relatedPapers.map(p => `
-            <div class="mini-paper-card">
-              <div class="mp-title">${esc(p.cite)}</div>
-              <div class="mp-sum">${esc(p.title)}</div>
-              <div class="mp-links">
-                <button type="button" class="ext-link sec" data-paper="${p.id}">📖 導讀重點</button>
-                ${p.doi ? `<a class="ext-link" href="${esc(p.doi)}" target="_blank" rel="noopener">DOI 原文 ↗</a>` : ""}
-                <a class="ext-link sec" href="${paperScholarUrl(p)}" target="_blank" rel="noopener">Scholar ↗</a>
-              </div>
-            </div>
-          `).join("")}
+        <h3>📎 本章推薦文獻白話深度導讀（點擊展開白話案例與課堂延伸，也可直達論文原文）</h3>
+        <div class="paper-guide-list">
+          ${relatedPapers.map(p => renderPaperAccordion(p)).join("")}
         </div>
       </div>` : "";
 
@@ -1047,8 +1184,49 @@
   }
 
   /* ========================================================================
-     LITERATURE LIBRARY VIEW & MODAL
+     LITERATURE LIBRARY VIEW & MODAL (WITH DEEP PLAIN-LANGUAGE PAPER GUIDES)
      ======================================================================== */
+  function renderPaperGuideBlocks(p) {
+    const g = PAPER_GUIDES[p.id];
+    if (g) {
+      return `
+        <div class="pg-block hook"><div class="pg-block-label">💡 一句話看懂這篇論文</div><div>${g.hook}</div></div>
+        <div class="pg-block"><div class="pg-block-label">🎯 解決什麼研究痛點？</div><div>${g.pain}</div></div>
+        <div class="pg-example"><div class="pg-block-label">🔎 白話案例與原文重點實例</div><div>${g.example}</div></div>
+        <div class="pg-block deep"><div class="pg-block-label">🎓 課堂延伸與實戰應用（補足課堂未細講之處）</div><div>${g.beyond}</div></div>
+      `;
+    }
+    return `
+      <div class="pg-block hook"><div class="pg-block-label">💡 核心研究問題</div><div>${esc(p.question)}</div></div>
+      <div class="pg-block"><div class="pg-block-label">🔎 關鍵方法發現</div><div>${p.findings}</div></div>
+      <div class="pg-block deep"><div class="pg-block-label">🎓 課程定位與應用建議</div><div>${esc(p.takeaway)}</div></div>
+    `;
+  }
+
+  function renderPaperAccordion(p) {
+    const g = PAPER_GUIDES[p.id];
+    return `
+      <details class="paper-guide-acc">
+        <summary>
+          <div class="pg-head-left">
+            <div class="pg-cite">${esc(p.cite)} ${sourceBadge(p.source)} ${g ? `<span class="badge" style="background:var(--ok-soft);color:var(--ok)">✨ 白話深度導讀</span>` : ""}</div>
+            <div class="pg-hook">${g ? g.hook : esc(p.title)}</div>
+          </div>
+          <span class="pg-toggle-hint">📖 展開導讀 ▾</span>
+        </summary>
+        <div class="pg-body">
+          <div style="font-size:.84rem;color:var(--muted)"><strong>${esc(p.title)}</strong> — <em>${esc(p.journal)}</em></div>
+          ${renderPaperGuideBlocks(p)}
+          <div class="mp-links" style="margin-top:.2rem">
+            ${p.doi ? `<a class="ext-link" href="${esc(p.doi)}" target="_blank" rel="noopener">🔗 DOI 原文 ↗</a>` : ""}
+            <a class="ext-link sec" href="${paperScholarUrl(p)}" target="_blank" rel="noopener">🎓 Google Scholar ↗</a>
+            <button type="button" class="ext-link sec" data-paper="${p.id}">🔎 完整視窗檢視</button>
+          </div>
+        </div>
+      </details>
+    `;
+  }
+
   function initPapersView() {
     const topics = [...new Set(PAPERS.map(p => p.topic))];
     $("#paper-topic-filter").innerHTML = `<option value="all">全部主題（${topics.length} 類）</option>` +
@@ -1071,34 +1249,56 @@
       if (src !== "all" && p.source !== src && !(src === "gordon" && (p.source === "dec2026" || p.source === "both")) && !(src === "hsiung" && p.source === "both")) return false;
       if (ty !== "all" && p.type !== ty) return false;
       if (q) {
-        const hay = `${p.cite} ${p.title} ${p.journal} ${p.topic} ${p.question} ${p.findings} ${p.takeaway}`.toLowerCase();
+        const g = PAPER_GUIDES[p.id];
+        const gTxt = g ? `${g.hook} ${g.pain} ${g.example} ${g.beyond}` : "";
+        const hay = `${p.cite} ${p.title} ${p.journal} ${p.topic} ${p.question} ${p.findings} ${p.takeaway} ${gTxt}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
-    $("#paper-count-label").textContent = `顯示 ${list.length} / ${PAPERS.length} 篇課程核心文獻`;
+    const guidedCount = list.filter(p => !!PAPER_GUIDES[p.id]).length;
+    $("#paper-count-label").textContent = `顯示 ${list.length} / ${PAPERS.length} 篇課程核心文獻（其中 ${guidedCount} 篇附✨白話深度導讀）`;
     const grid = $("#papers-grid");
     if (!list.length) {
       grid.innerHTML = `<div class="supp-box">找不到符合條件的文獻，請嘗試清除搜尋或調整篩選器。</div>`;
       return;
     }
-    grid.innerHTML = list.map(p => `
+    grid.innerHTML = list.map(p => {
+      const g = PAPER_GUIDES[p.id];
+      return `
       <article class="paper-card" id="paper-card-${p.id}">
         <div class="paper-top">
           <h3 class="paper-cite-key">${esc(p.cite)}</h3>
           <div class="paper-tags">
+            ${g ? `<span class="badge" style="background:var(--ok-soft);color:var(--ok)">✨ 白話深度導讀</span>` : ""}
             ${sourceBadge(p.source)}
             <span class="badge">${esc(typeLabel(p.type))}</span>
           </div>
         </div>
         <div class="paper-full-cite"><strong>${esc(p.title)}</strong><br><em>${esc(p.journal)}</em></div>
-        <dl class="paper-dl">
-          <dt>核心問題</dt><dd>${esc(p.question)}</dd>
-          <dt>重點發現</dt><dd>${p.findings}</dd>
-          <dt>課程定位</dt><dd>${esc(p.takeaway)}</dd>
-        </dl>
+        ${g ? `
+          <div class="pg-block hook" style="margin:.45rem 0 .5rem"><div class="pg-block-label">💡 一句話白話精髓</div><div>${g.hook}</div></div>
+          <details class="paper-guide-acc" style="margin:0 0 .65rem">
+            <summary style="padding:.52rem .75rem;font-size:.86rem">
+              <span>📖 展開白話深度導讀（痛點・原文實例・課堂延伸）</span>
+              <span class="pg-toggle-hint">▾</span>
+            </summary>
+            <div class="pg-body">
+              <div class="pg-block"><div class="pg-block-label">🎯 解決什麼研究痛點？</div><div>${g.pain}</div></div>
+              <div class="pg-example"><div class="pg-block-label">🔎 白話案例與原文重點實例</div><div>${g.example}</div></div>
+              <div class="pg-block deep"><div class="pg-block-label">🎓 課堂延伸與實戰應用</div><div>${g.beyond}</div></div>
+            </div>
+          </details>
+        ` : `
+          <dl class="paper-dl">
+            <dt>核心問題</dt><dd>${esc(p.question)}</dd>
+            <dt>重點發現</dt><dd>${p.findings}</dd>
+            <dt>課程定位</dt><dd>${esc(p.takeaway)}</dd>
+          </dl>
+        `}
         <div class="paper-actions">
+          <button type="button" class="ext-link sec" data-paper="${p.id}">🔎 完整導讀視窗</button>
           ${p.doi ? `<a class="ext-link" href="${esc(p.doi)}" target="_blank" rel="noopener">🔗 DOI / 期刊原文 ↗</a>` : ""}
           <a class="ext-link sec" href="${paperScholarUrl(p)}" target="_blank" rel="noopener">🎓 Google Scholar ↗</a>
           ${(p.chapters || []).map(cid => {
@@ -1107,26 +1307,38 @@
           }).join("")}
         </div>
       </article>
-    `).join("");
+    `;
+    }).join("");
 
     $$("[data-jump-ch]", grid).forEach(b => b.addEventListener("click", () => openChapter(b.dataset.jumpCh)));
+    $$("[data-paper]", grid).forEach(b => b.addEventListener("click", () => openPaperModal(b.dataset.paper)));
   }
 
   function openPaperModal(pid) {
     const p = PAPER_MAP[pid];
     if (!p) return;
+    const g = PAPER_GUIDES[p.id];
     $("#paper-modal-title").textContent = p.cite;
     $("#paper-modal-body").innerHTML = `
       <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.65rem">
+        ${g ? `<span class="badge" style="background:var(--ok-soft);color:var(--ok)">✨ 白話深度導讀</span>` : ""}
         ${sourceBadge(p.source)} <span class="badge">${esc(p.topic)}</span> <span class="badge">${esc(typeLabel(p.type))}</span>
       </div>
       <p style="margin:0 0 .35rem;font-weight:700">${esc(p.title)}</p>
-      <p style="margin:0 0 1rem;color:var(--muted);font-style:italic;font-size:.9rem">${esc(p.journal)}</p>
-      <dl class="paper-dl" style="gap:.5rem .8rem;margin-bottom:1.1rem">
-        <dt>核心問題</dt><dd>${esc(p.question)}</dd>
-        <dt>關鍵發現</dt><dd>${p.findings}</dd>
-        <dt>授課/研究</dt><dd>${esc(p.takeaway)}</dd>
-      </dl>
+      <p style="margin:0 0 .9rem;color:var(--muted);font-style:italic;font-size:.9rem">${esc(p.journal)}</p>
+      <div style="display:grid;gap:.65rem;margin-bottom:1rem">
+        ${renderPaperGuideBlocks(p)}
+      </div>
+      ${g ? `
+        <details style="margin-bottom:1rem;font-size:.86rem;color:var(--ink-soft)">
+          <summary style="cursor:pointer;font-weight:600;color:var(--muted)">📋 查看精簡方法摘要與統計指標</summary>
+          <dl class="paper-dl" style="gap:.4rem .8rem;margin-top:.5rem">
+            <dt>核心問題</dt><dd>${esc(p.question)}</dd>
+            <dt>關鍵發現</dt><dd>${p.findings}</dd>
+            <dt>授課/研究</dt><dd>${esc(p.takeaway)}</dd>
+          </dl>
+        </details>
+      ` : ""}
       <div style="display:flex;flex-wrap:wrap;gap:.5rem;padding-top:.8rem;border-top:1px solid var(--line)">
         ${p.doi ? `<a class="ext-link" href="${esc(p.doi)}" target="_blank" rel="noopener">🔗 前往 DOI 原文 ↗</a>` : ""}
         <a class="ext-link sec" href="${paperScholarUrl(p)}" target="_blank" rel="noopener">🎓 在 Google Scholar 檢索 ↗</a>
@@ -1635,7 +1847,11 @@
     if (q.length < 2) { panel.hidden = true; return; }
 
     const chHits = CHAPTERS.filter(c => `${c.num} ${c.title} ${c.en} ${c.body}`.toLowerCase().includes(q)).slice(0, 6);
-    const pHits = PAPERS.filter(p => `${p.cite} ${p.title} ${p.findings} ${p.takeaway} ${p.topic}`.toLowerCase().includes(q)).slice(0, 6);
+    const pHits = PAPERS.filter(p => {
+      const g = PAPER_GUIDES[p.id];
+      const gTxt = g ? `${g.hook} ${g.pain} ${g.example} ${g.beyond}` : "";
+      return `${p.cite} ${p.title} ${p.findings} ${p.takeaway} ${p.topic} ${gTxt}`.toLowerCase().includes(q);
+    }).slice(0, 6);
     const gHits = GLOSSARY.filter(g => `${g.en} ${g.abbr} ${g.zh} ${g.def}`.toLowerCase().includes(q)).slice(0, 6);
     const cHits = CODE_TEMPLATES.filter(c => `${c.title} ${c.desc} ${c.rCode || ""} ${c.mplusCode || ""}`.toLowerCase().includes(q)).slice(0, 4);
 

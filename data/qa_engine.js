@@ -6,6 +6,7 @@
 
 window.OB_QA_PROMPTS = [
   "何謂 SEM？它和傳統迴歸差在哪？",
+  "模型識別（Identification）、自由度 df 與潛在變數尺度設定是什麼？為何重要？",
   "我要怎麼用 R 做跨層次研究與日記研究（ESM）？",
   "如何畫二向／三向調節圖與 Johnson-Neyman（JN）圖？",
   "論文 Results 怎麼呈現相關係數表、CFA 比較表與研究架構公式？",
@@ -20,6 +21,30 @@ window.OB_QA_PROMPTS = [
 ];
 
 window.OB_QA_KB = [
+  {
+    id: "qa-identification-df",
+    title: "模型識別（Identification）、自由度 df 與潛在變數尺度設定是什麼？為何重要？",
+    keywords: ["模型識別", "識別", "identification", "自由度", "df", "過度識別", "恰好識別", "不足識別", "尺度設定", "scale setting", "標記變數", "效果編碼", "固定為1", "為何固定"],
+    answer: `用國中聯立方程式就能一次秒懂 SEM 最核心的兩個基礎概念（詳見 <strong>CH 06</strong> 步驟拆解與 <strong>Lab #13 互動實驗室</strong>）：
+<ul>
+  <li><strong>① 什麼是模型識別與自由度（df = 已知共變元素 p(p+1)/2 − 未知自由參數 q）？</strong>
+    <br>・<strong>不足識別（df &lt; 0）</strong>：像「<code>a + b = 10</code>」一條式子解兩個未知數，有無限多解，軟體直接報錯無法收斂（例如單因素只有 2 題）。
+    <br>・<strong>恰好識別（df = 0，飽和模型）</strong>：像「<code>a + b = 10, a − b = 2</code>」雖有唯一解，但沒有剩餘資訊可檢驗模型好壞，<strong>χ²=0、CFI=1、RMSEA=0 永遠成立</strong>（單因素 3 題就是如此）。
+    <br>・<strong>過度識別（df &gt; 0，科學模型必要條件）</strong>：像多給第三條式子「<code>2a + b = 16</code>」來對質！<strong>多出來的 df 就是讓 χ²、CFI、RMSEA、SRMR 檢驗「理論模型和真實資料差多少」的籌碼</strong>（單因素至少 4 題，或雙因素各 3 題）。
+  </li>
+  <li><strong>② 為什麼要設定潛在變數尺度（Scale Setting）？</strong>
+    <br>潛在構念（如工作投入）沒有物理單位，不給它一把「尺」，程式不知道要寫成「0.44 × 1」還是「0.88 × 0.5」。三種給尺方法——<strong>固定第一題 λ₁=1（預設）</strong>、<strong>固定 Var(F)=1</strong>、<strong>效果編碼 mean(λ)=1（Gordon 推薦）</strong>——只是在公里／公尺之間等比例換算，<strong>自由度 df、模型適配與標準化係數完全一模一樣</strong>！
+  </li>
+</ul>`,
+    miniCode: `# lavaan 三種潛在變數尺度設定（df 與 χ²/CFI/RMSEA 完全相同！）
+fit_marker <- cfa(m, data = d)                 # ① 預設：固定每因素第 1 題 λ1 = 1
+fit_stdlv  <- cfa(m, data = d, std.lv = TRUE)  # ② 固定因素變異數 Var(F) = 1
+fit_ec     <- cfa(m, data = d, effect.coding = TRUE) # ③ 效果編碼：mean(λ) = 1`,
+    chapters: ["c06", "c07"],
+    labs: ["lab-id", "lab-fit"],
+    codes: ["code-cfa-mq"],
+    papers: ["cheung1999", "cheung2023_ch", "cheung2024"]
+  },
   {
     id: "qa-what-sem",
     title: "何謂結構方程模型（SEM）？為什麼組織行為研究要使用 SEM？",
@@ -382,8 +407,11 @@ window.OB_QA_ENGINE = {
       return { c, sc };
     }).filter(x => x.sc >= 3).sort((a, b) => b.sc - a.sc).slice(0, 4);
 
+    const guides = window.OB_PAPER_GUIDES || {};
     const pHits = (corpus.papers || []).map(p => {
-      const hay = `${p.cite} ${p.title} ${p.topic} ${p.question} ${p.findings} ${p.takeaway}`.toLowerCase();
+      const g = guides[p.id];
+      const gTxt = g ? `${g.hook} ${g.pain} ${g.example} ${g.beyond}` : "";
+      const hay = `${p.cite} ${p.title} ${p.topic} ${p.question} ${p.findings} ${p.takeaway} ${gTxt}`.toLowerCase();
       let sc = 0;
       tokens.forEach(t => { if (hay.includes(t)) sc += (p.cite.toLowerCase().includes(t) || p.topic.toLowerCase().includes(t)) ? 4 : 1.5; });
       return { p, sc };

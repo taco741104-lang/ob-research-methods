@@ -26,6 +26,16 @@ window.OB_CHAPTERS_PART3 = [
 </div>
 
 <h3>一、四個恆等性層次與實質研究意義<span class="en">Four Levels of Measurement Invariance</span></h3>
+
+<div class="analogy-box">
+  <h4>💡 白話直覺：用「兩支溫度計」秒懂 Configural、Metric 與 Scalar 恆等性！</h4>
+  <p>想像你在比較「台北（A 組）」與「高雄（B 組）」誰比較熱，但兩邊拿了不同的溫度計：</p>
+  <ul>
+    <li><strong>① Configural（形態恆等）：</strong>先確認兩支儀器量的都是「溫度」，而不是一支量溫度、一支量濕度。</li>
+    <li><strong>② Metric（度量恆等，負荷 λ 相等）：</strong>一支用<strong>攝氏（°C）</strong>、一支用<strong>華氏（°F）</strong>——每上升 1 度的「刻度間距」不同！這時你甚至不能直接比較「每多穿一件衣服讓體溫上升幾度（迴歸斜率）」；必須兩邊刻度間距相同（λ 相等），才能比較路徑係數與相關。</li>
+    <li><strong>③ Scalar（純量恆等，截距 τ 相等）：</strong>就算兩支都是攝氏溫度計（刻度間距一樣），但 B 組那支<strong>零點偏移了 +3°C</strong>（實際 25°C 卻顯示 28°C）——就像組織行為中「員工自評績效總是比主管評高 1 分」！這時算「斜率（變化量）」沒問題，但<strong>絕對不能直接比較兩組的平均數</strong>，因為起點就不公平！</li>
+  </ul>
+</div>
 <div class="table-wrap"><table>
   <thead><tr><th>層次</th><th>跨組/跨時限制相等的參數</th><th>通過後可進行的比較</th><th>縱貫研究中若違反代表什麼（Golembiewski 變遷分類）</th></tr></thead>
   <tbody>
@@ -162,6 +172,51 @@ MODEL:    visual BY x1-x3; textual BY x4-x6; speed BY x7-x9;
 </div>
 
 <h3>一、縱貫模型選擇決策樹（<button class="cite-link" data-paper="usami2019">Usami et al., 2019</button> &amp; Gordon D3）<span class="en">Longitudinal Model Decision Tree</span></h3>
+
+<div class="analogy-box">
+  <h4>💡 白話直覺：用「喝咖啡 vs. 工作專注度」秒懂 CLPM 與 RI-CLPM 的天壤之別！</h4>
+  <p>假設你追蹤 500 位上班族連續 4 週的「喝咖啡杯數（X）」與「工作專注度（Y）」：</p>
+  <ul>
+    <li><strong>傳統 CLPM 回答的是「混合問題（個體間＋個體內）」：</strong>愛喝咖啡的人通常工時長、咖啡因耐受度高（穩定個體間特質）。如果高專注度的高階主管原本就愛喝咖啡，CLPM 可能會跑出「本週喝咖啡 → 下週更專注」，但它其實混雜了「<em>人跟人之間原本的不同</em>」！</li>
+    <li><strong>RI-CLPM 抽離了「每個人平常的基準線（隨機截距 RI）」：</strong>它只問一個極純粹的<strong>個體內問題</strong>——「<em>當小明這週喝得<strong>比他自己平常多</strong> 1 杯咖啡時，下週他的專注度會不會<strong>比他自己平常更高</strong>？</em>」</li>
+  </ul>
+</div>
+
+<div class="visual-fig">
+  <svg class="pd" viewBox="0 0 650 175" role="img" aria-label="CLPM 與 RI-CLPM 結構差異對照圖">
+    <defs><marker id="ah-cl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink)"/></marker></defs>
+    <!-- Left: CLPM -->
+    <rect x="8" y="6" width="295" height="162" rx="8" fill="var(--surface)" stroke="var(--line)"/>
+    <text x="155" y="25" text-anchor="middle" style="fill:var(--primary);font-weight:700;font-size:12px">傳統 CLPM（未拆穩定特質）</text>
+    <rect class="node" x="28" y="45" width="52" height="30" rx="4"/><text class="lbl" x="54" y="65" text-anchor="middle" style="font-size:11px">X₁</text>
+    <rect class="node" x="128" y="45" width="52" height="30" rx="4"/><text class="lbl" x="154" y="65" text-anchor="middle" style="font-size:11px">X₂</text>
+    <rect class="node" x="228" y="45" width="52" height="30" rx="4"/><text class="lbl" x="254" y="65" text-anchor="middle" style="font-size:11px">X₃</text>
+    <rect class="node" x="28" y="118" width="52" height="30" rx="4"/><text class="lbl" x="54" y="138" text-anchor="middle" style="font-size:11px">Y₁</text>
+    <rect class="node" x="128" y="118" width="52" height="30" rx="4"/><text class="lbl" x="154" y="138" text-anchor="middle" style="font-size:11px">Y₂</text>
+    <rect class="node" x="228" y="118" width="52" height="30" rx="4"/><text class="lbl" x="254" y="138" text-anchor="middle" style="font-size:11px">Y₃</text>
+    <line class="arrow" x1="80" y1="60" x2="126" y2="60" marker-end="url(#ah-cl)"/><line class="arrow" x1="180" y1="60" x2="226" y2="60" marker-end="url(#ah-cl)"/>
+    <line class="arrow" x1="80" y1="133" x2="126" y2="133" marker-end="url(#ah-cl)"/><line class="arrow" x1="180" y1="133" x2="226" y2="133" marker-end="url(#ah-cl)"/>
+    <line class="modarrow" x1="80" y1="68" x2="126" y2="124" marker-end="url(#ah-cl)"/><line class="modarrow" x1="80" y1="124" x2="126" y2="68" marker-end="url(#ah-cl)"/>
+    <line class="modarrow" x1="180" y1="68" x2="226" y2="124" marker-end="url(#ah-cl)"/><line class="modarrow" x1="180" y1="124" x2="226" y2="68" marker-end="url(#ah-cl)"/>
+    <!-- Right: RI-CLPM -->
+    <rect x="320" y="6" width="322" height="162" rx="8" fill="var(--surface)" stroke="var(--primary)"/>
+    <text x="481" y="25" text-anchor="middle" style="fill:var(--ok);font-weight:700;font-size:12px">RI-CLPM（隨機截距 RI 抽離個體間差異）</text>
+    <ellipse class="lat" cx="366" cy="56" rx="28" ry="16" style="fill:var(--ok-soft);stroke:var(--ok)"/><text class="lbl" x="366" y="60" text-anchor="middle" style="font-size:10px">RI_X</text>
+    <ellipse class="lat" cx="366" cy="134" rx="28" ry="16" style="fill:var(--ok-soft);stroke:var(--ok)"/><text class="lbl" x="366" y="138" text-anchor="middle" style="font-size:10px">RI_Y</text>
+    <line x1="366" y1="73" x2="366" y2="117" stroke="var(--ok)" stroke-width="1.6" stroke-dasharray="3 2"/>
+    <ellipse class="lat" cx="445" cy="56" rx="24" ry="15"/><text class="lbl" x="445" y="60" text-anchor="middle" style="font-size:10px">wx₁</text>
+    <ellipse class="lat" cx="525" cy="56" rx="24" ry="15"/><text class="lbl" x="525" y="60" text-anchor="middle" style="font-size:10px">wx₂</text>
+    <ellipse class="lat" cx="605" cy="56" rx="24" ry="15"/><text class="lbl" x="605" y="60" text-anchor="middle" style="font-size:10px">wx₃</text>
+    <ellipse class="lat" cx="445" cy="134" rx="24" ry="15"/><text class="lbl" x="445" y="138" text-anchor="middle" style="font-size:10px">wy₁</text>
+    <ellipse class="lat" cx="525" cy="134" rx="24" ry="15"/><text class="lbl" x="525" y="138" text-anchor="middle" style="font-size:10px">wy₂</text>
+    <ellipse class="lat" cx="605" cy="134" rx="24" ry="15"/><text class="lbl" x="605" y="138" text-anchor="middle" style="font-size:10px">wy₃</text>
+    <line class="arrow" x1="469" y1="56" x2="499" y2="56" marker-end="url(#ah-cl)"/><line class="arrow" x1="549" y1="56" x2="579" y2="56" marker-end="url(#ah-cl)"/>
+    <line class="arrow" x1="469" y1="134" x2="499" y2="134" marker-end="url(#ah-cl)"/><line class="arrow" x1="549" y1="134" x2="579" y2="134" marker-end="url(#ah-cl)"/>
+    <line class="modarrow" x1="466" y1="67" x2="504" y2="122" marker-end="url(#ah-cl)"/><line class="modarrow" x1="466" y1="122" x2="504" y2="67" marker-end="url(#ah-cl)"/>
+    <line class="modarrow" x1="546" y1="67" x2="584" y2="122" marker-end="url(#ah-cl)"/><line class="modarrow" x1="546" y1="122" x2="584" y2="67" marker-end="url(#ah-cl)"/>
+  </svg>
+  <div class="visual-fig-cap">📌 左圖直接拿觀察值做交叉落後；右圖先把跨波穩定的「個人基準線（RI_X, RI_Y）」獨立成潛在因子（綠色），剩下的 <code>wx / wy</code> 才做純粹的「個體內波動」交叉落後！</div>
+</div>
 <div class="table-wrap"><table>
   <thead><tr><th>核心研究問題</th><th>推薦模型</th><th><code>LOOP</code> 套件函式</th><th>關鍵特性與波數建議</th></tr></thead>
   <tbody>
@@ -303,6 +358,35 @@ LGCMSR(data.source = Trust, no.waves = 6, lag = 1, slope = "linear", X = "trust"
 <div data-lab="lab-icc"></div>
 
 <h3>二、熊欣華教授 Mplus 多層次進階光譜（Models 6–11）<span class="en">HLM Progression in Mplus</span></h3>
+
+<div class="visual-fig">
+  <svg class="pd" viewBox="0 0 640 165" role="img" aria-label="隨機截距固定斜率與隨機斜率對照圖">
+    <!-- Left: Random Intercept, Fixed Slope -->
+    <rect x="10" y="8" width="295" height="150" rx="8" fill="var(--surface)" stroke="var(--line)"/>
+    <text x="157" y="27" text-anchor="middle" style="fill:var(--primary);font-weight:700;font-size:12px">Model 7：隨機截距、固定斜率（平行線）</text>
+    <text x="157" y="42" text-anchor="middle" style="font-size:10px">β₀ⱼ = γ₀₀ + u₀ⱼ；β₁ⱼ = γ₁₀（無 u₁ⱼ）</text>
+    <line class="ax" x1="40" y1="138" x2="275" y2="138"/><line class="ax" x1="40" y1="54" x2="40" y2="138"/>
+    <line x1="60" y1="95" x2="255" y2="58" stroke="var(--primary)" stroke-width="2.2"/>
+    <line x1="60" y1="115" x2="255" y2="78" stroke="var(--ok)" stroke-width="2.2"/>
+    <line x1="60" y1="133" x2="255" y2="96" stroke="var(--accent)" stroke-width="2.2"/>
+    <text x="157" y="152" text-anchor="middle" style="font-size:10px">各團隊起點不同，但 X→Y 斜率完全一樣（平行）</text>
+    <!-- Right: Random Intercept & Random Slope -->
+    <rect x="335" y="8" width="295" height="150" rx="8" fill="var(--surface)" stroke="var(--accent)"/>
+    <text x="482" y="27" text-anchor="middle" style="fill:var(--accent);font-weight:700;font-size:12px">Model 8 / 11：隨機截距＋隨機斜率（發散線）</text>
+    <text x="482" y="42" text-anchor="middle" style="font-size:10px">β₁ⱼ = γ₁₀ + γ₁₁Zⱼ + u₁ⱼ（斜率隨組不同！）</text>
+    <line class="ax" x1="365" y1="138" x2="600" y2="138"/><line class="ax" x1="365" y1="54" x2="365" y2="138"/>
+    <line x1="385" y1="124" x2="580" y2="58" stroke="var(--primary)" stroke-width="2.2"/>
+    <line x1="385" y1="112" x2="580" y2="96" stroke="var(--ok)" stroke-width="2.2"/>
+    <line x1="385" y1="92" x2="580" y2="128" stroke="var(--accent)" stroke-width="2.2"/>
+    <text x="482" y="152" text-anchor="middle" style="font-size:10px">各團隊斜率發散 → 才有「高層 Z 調節 L1 斜率」可談！</text>
+  </svg>
+  <div class="visual-fig-cap">💡 <strong>白話記法（對應熊老師第四次小考 Q3）：</strong>看到公式裡 <code>β₁ⱼ</code> 只有 <code>γ₁₀</code>（沒加 <code>u₁ⱼ</code>）就是左圖「多條平行線」；加上 <code>u₁ⱼ</code>（Mplus 用 <code>slope1 | Y ON X;</code>）才變成右圖「發散線」，才能檢驗跨層調節！</div>
+</div>
+
+<div class="analogy-box">
+  <h4>💡 白話直覺：為什麼 Lüdtke et al. (2008) 說「觀察組平均」會低估組間效果（MLM vs. MSEM）？</h4>
+  <p>假設你要衡量 50 個 5 人小團隊的「真實團隊創新氣候」。你從每個團隊只問了 5 個人算平均數——這 5 個人算出的「觀察組平均」其實夾雜了很大的<strong>抽樣誤差</strong>（就像丟 5 次硬幣很難剛好 50% 正面），這個誤差就如同測量誤差一樣會產生<strong>衰減偏誤（attenuation）</strong>，把真實的組間關係往 0 拉（在本章 bh1996 實跑裡，MLM 算出 −0.173，MSEM 校正後還原為 −0.187）。<strong>MSEM</strong> 把「真實團隊平均」視為一個<em>潛在變數</em>來估計，自動扣除組內抽樣誤差！</p>
+</div>
 <div class="table-wrap"><table>
   <thead><tr><th>模型名稱</th><th>Level-1 方程式</th><th>Level-2 方程式</th><th>幾何圖形與研究目的</th></tr></thead>
   <tbody>
